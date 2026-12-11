@@ -6,12 +6,12 @@ Apply to every UI change. Repo specifics (token files, typography variant names,
 
 - **Reuse first**: existing components, variants and design tokens before new ones. In repos that use `@ui-sdk/react`, build from it first; write a component from scratch only when ui-sdk has nothing suitable, and say why.
 - **One component per role, explicit variant axes**: a single `Button` (or similar) with named props such as `variant`, `size`, `shape` and the background it sits on, instead of parallel copies with their own class lists. Add a variant only when something uses it; no speculative `secondary`/`tertiary`.
-- **Foundation UI is atomic**: generic, domain-free components live in `atoms/`, `molecules/`, `organisms/` (in the app's shared UI folder, or `packages/ui` once two apps use them). Atoms and molecules wrap or compose ui-sdk. Each has a Vitest spec and a Storybook story. Page templates and domain components stay in their domain folder.
-- **Storybook follows the component**: update stories when a shared component's variants or states change.
+- **Foundation UI is atomic and lives in `packages/ui`** (monorepos): generic, domain-free components go in `packages/ui/src/{atoms,molecules,organisms}`, even when only one app uses them today; apps import them per component (`@repo/ui/atoms/button`) and keep only domain components and page templates in their domain folders. Atoms and molecules wrap or compose ui-sdk. Each has a Vitest spec and a Storybook story next to it; `apps/storybook` collects the stories. Inside `packages/ui`, import by the package name or `./`, never `@/`. Single-app repos without a `packages/ui` use the app's shared UI folder with the same layers.
+- **Storybook follows the component**: update stories when a shared component's variants or states change, and check them in `apps/storybook` (its a11y addon fails on violations).
 
 ## Styling
 
-- Tailwind utilities for component styling. Global CSS only for base styles and shared primitives (resets, fonts, tokens, ui-sdk layers).
+- Tailwind utilities for component styling. Global CSS only for base styles and shared primitives (resets, fonts, tokens, ui-sdk layers), and in monorepos those live in `packages/tailwind-config`: tokens go in its `@theme`, never in one app's CSS. App global CSS imports `@repo/tailwind-config/styles.css` first and adds only app-specific styles.
 - **Text styles only through typography variants**: when a style is needed, use or add a variant; no one-off font-weight, font-size or line-height classes. Pick weights for the background they sit on (light weights can wash out on light backgrounds even when contrast passes): fix it with a variant, not per call site.
 
 ## Behavior
