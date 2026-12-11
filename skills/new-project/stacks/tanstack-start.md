@@ -8,11 +8,10 @@ npx @tanstack/cli@latest create <app> --package-manager npm --no-git --no-instal
 
 Requirements:
 
-- Remove the `pnpm` field the generator adds to `package.json` (npm workspaces).
-- `dev`: `vite dev --port <port>`. `check-types`: `tsc --noEmit`.
-- Keep `@tanstack/eslint-config`; spread `noDeepRelativeImports` from `@repo/eslint-config` and `eslint-plugin-jsx-a11y`'s strict flat config; add build/test output dirs to ignores.
-- `tsconfig` already maps `@/*` and `#/*` to `src/*`, and Vite resolves them (`resolve.tsconfigPaths`); keep `@/` as the import style. Include `.storybook/` in `tsconfig`.
-- Global CSS: `src/styles.css` (ui-sdk layer order from the frontend layer), linked from the root route.
+- Remove the `pnpm` field the generator adds to `package.json` (npm workspaces), its own `typescript`, `eslint` and `prettier` pins, and `prettier.config.js` (the root owns Prettier).
+- `dev`: `vite dev --port <port>`. `check-types`: `tsr generate && tsc --noEmit` (`@tanstack/router-cli` as a dev dependency; `routeTree.gen.ts` exists only after generation, and `tsc` fails without it on a fresh clone, seen 2026-12-11).
+- `eslint.config.js`: spread `@tanstack/eslint-config`, then `@repo/eslint-config/react`; ignore `eslint.config.js` itself (the TanStack config type-checks files and the config is not in the tsconfig project).
+- `tsconfig` already maps `@/*` and `#/*` to `src/*`, and Vite resolves them (`resolve.tsconfigPaths`); keep `@/` as the import style. `tsconfig.json` extends `@repo/typescript-config/react.json`.
+- Global CSS: `src/styles.css` starts with `@import "@repo/tailwind-config/styles.css";`, linked from the root route. Depends on `@repo/ui` and `@repo/tailwind-config` (`"*"`).
 - Vitest config is separate from `vite.config.ts` (the Start plugin does not run under Vitest).
-- Storybook framework: `@storybook/tanstack-react` (`npx storybook@latest init --type tanstack_react ...`).
 - Interactive components that hold state are client islands in a server-rendered page: page specs wait for hydration before clicking.

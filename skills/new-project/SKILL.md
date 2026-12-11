@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Create a new project from scratch with Eli Manrique's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, asks for version preferences, runs the official generators (latest unless a version was asked for; create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to Eli Manrique's requirements (hooks, commitlint, Orca worktree setup, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
+description: Create a new project from scratch with Eli Manrique's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, asks for version preferences, runs the official generators (latest unless a version was asked for; create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to Eli Manrique's requirements (shared packages ui/eslint-config/tailwind-config/typescript-config, a standalone Storybook app, hooks, commitlint, Orca worktree setup, tests, Playwright, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
 ---
 
 # New project
@@ -10,16 +10,16 @@ A new project = **official generators at `@latest`** + **configuration to the re
 ```mermaid
 flowchart TB
   Q[Ask: what, stack, confirm layout] --> B
-  subgraph B[1. Base layer: repo root]
-    T[create-turbo] --> H[lefthook + commitlint] --> L[ESLint + typescript-eslint, Prettier] --> C[CI]
+  subgraph B[1. Base layer: repo root + shared packages]
+    T[create-turbo] --> P[packages: typescript-config, eslint-config] --> H[lefthook + commitlint] --> L[Prettier] --> C[CI]
   end
   B --> S
   subgraph S[2. Stack layer: per app]
     N[Next.js] & TS[TanStack Start] & NE[NestJS] & PY[uv + FastAPI]
   end
   S --> F
-  subgraph F[3. Frontend layer: apps with UI]
-    TW[Tailwind v4 + ui-sdk] --> VT[Vitest + Testing Library] --> PW[Playwright + axe] --> SB[Storybook]
+  subgraph F[3. Frontend layer: when there is a UI app]
+    TC[packages/tailwind-config] --> UI[packages/ui: atoms, molecules, organisms on ui-sdk] --> SB[apps/storybook] --> PW[per app: Vitest, Playwright + axe]
   end
   F --> SK[setup-skills] --> V[Verification checklist]
 ```
@@ -40,7 +40,27 @@ Never scaffold before Eli Manrique confirms.
    | Internal tool | TanStack Start | quick full-stack, small surface |
 
 3. **Versions**: ask whether there is a preference for the Node version or any framework/tool version (e.g. "Next 15", "Node 22"). Recommended: latest of every framework and tool, current Node LTS. Never pick a version silently: ask even when the default is obvious, and use what is answered (pin the generator, e.g. `create-next-app@15`, instead of `@latest`).
-4. **Confirm the plan** with a mermaid diagram of `apps/*` and `packages/*`, each app's stack, port, and the versions agreed in step 3.
+4. **Confirm the plan** with a mermaid diagram of `apps/*` and `packages/*`, each app's stack, port, and the versions agreed in step 3, and which packages each app uses. For a project with a UI it looks like:
+
+   ```mermaid
+   flowchart LR
+     subgraph apps
+       web[web: Next.js :3000]
+       app[app: TanStack Start :3001]
+       sb[storybook :6006]
+     end
+     subgraph packages
+       ui["ui: atoms, molecules, organisms"]
+       tw[tailwind-config]
+       es[eslint-config]
+       ts[typescript-config]
+     end
+     web & app --> ui & tw
+     sb --> ui & tw
+     ui --> tw
+     apps -.-> es & ts
+     ui -.-> es & ts
+   ```
 
 Defaults unless Eli Manrique says otherwise: Turborepo monorepo even for one app, npm workspaces, current Node LTS in `.nvmrc`, frameworks and tools at their latest version. Ports: web 3000+, Nest 4000+, Python 8000+, unique per app (parallel e2e runs must never reuse another app's server).
 
@@ -51,22 +71,28 @@ npx create-turbo@latest <name> -m npm --skip-install --no-git
 cd <name> && git init
 ```
 
-Remove the example apps (`apps/web`, `apps/docs`) and `packages/ui`; keep `packages/typescript-config` and `packages/eslint-config`. Root dev dependencies: `npm i -D lefthook@latest @commitlint/cli@latest @commitlint/config-conventional@latest prettier@latest prettier-plugin-tailwindcss@latest`.
+Remove the example apps (`apps/web`, `apps/docs`) and the example `packages/ui` (it is rebuilt in the frontend layer); rewrite `packages/typescript-config` and `packages/eslint-config` to the requirements below. Root dev dependencies: `npm i -D lefthook@latest @commitlint/cli@latest @commitlint/config-conventional@latest prettier@latest prettier-plugin-tailwindcss@latest`.
 
 Requirements:
 
 - **TypeScript**: one version for the whole monorepo, the newest that `typescript-eslint` supports (`npm view typescript-eslint peerDependencies`). create-turbo may pin a newer major that crashes ESLint (seen 2026-12-11: TS 7 vs typescript-eslint `<6.1`). Apps do not pin their own.
-- **Shared ESLint config** (`packages/eslint-config`): ESLint + `typescript-eslint` recommended, `eslint-config-prettier`, no rule downgraded to warnings (create-turbo's version uses a Babel parser and `only-warn`; replace both). Exports a `noDeepRelativeImports` block: `no-restricted-imports` with pattern `../../*` and a message pointing to the `@/` alias or a workspace package. Every TS app spreads it, even when it keeps its framework's ESLint config.
+- **`packages/typescript-config`** (`@repo/typescript-config`): `base.json` (strict, `noUncheckedIndexedAccess`), `react.json` (bundler resolution, `jsx: react-jsx`, `noEmit`) for Vite apps and React packages, `nextjs.json`, `node.json` (NestJS, scripts). Listed in `exports`. Every app and package `extends` one and keeps only its own `paths` (`@/*`) and `include`.
+- **`packages/eslint-config`** (`@repo/eslint-config`), flat config, exported variants:
+  - `base`: ESLint + `typescript-eslint` recommended, `eslint-config-prettier`, global ignores for every build/test output dir (`dist`, `.output`, `.next`, `storybook-static`, `playwright-report`, `test-results`, `coverage`, generated route files, `next-env.d.ts`), and a `noDeepRelativeImports` block: `no-restricted-imports` with pattern `../../*` and a message pointing to the `@/` alias or a workspace package. No rule downgraded to warnings (create-turbo's version uses a Babel parser and `only-warn`; replace both).
+  - `react`: base + browser globals + `eslint-plugin-react-hooks` recommended + `eslint-plugin-jsx-a11y` **strict**.
+  - `next`: `eslint-config-next` (core-web-vitals + typescript) + jsx-a11y strict **rules only** (Next already registers the jsx-a11y plugin; registering it twice fails) + `noDeepRelativeImports` + prettier.
+  - `node` for NestJS when there is a Nest app: base + node globals.
+  - Every app and package's `eslint.config.*` extends one variant; framework configs (e.g. `@tanstack/eslint-config`) are spread before it. `eslint-plugin-jsx-a11y` 6.10 declares ESLint `<=9` as its peer: with ESLint 10, add a root `package.json` `overrides` entry `{"eslint-plugin-jsx-a11y": {"eslint": "^10"}}` so npm installs one shared copy (seen 2026-12-11). Drop the override once jsx-a11y supports the installed ESLint.
 - **Prettier** at the root with `prettier-plugin-tailwindcss`; `.prettierignore` covers build output, caches, `proof/`, `test-results/`, `playwright-report/`, `storybook-static/`, generated route files, `next-env.d.ts`, Python caches.
 - **Root scripts**: `dev`, `build`, `lint`, `check-types`, `test`, `test:e2e` through `turbo run`; `format` / `format:check` with Prettier; `prepare: lefthook install`.
-- **turbo.json** tasks: `build`, `lint`, `check-types`, `test`, `test:e2e` (no cache), `build-storybook`, `dev` (persistent, no cache), with outputs for each framework's build dir.
+- **turbo.json** tasks: `build` (outputs for each framework's build dir: `.next/**` minus caches, `dist/**`, `.output/**`, `storybook-static/**`), `lint`, `check-types`, `test`, `test:e2e` (no cache), `dev` (persistent, no cache). Storybook builds through `apps/storybook`'s own `build`.
 - **lefthook** (read `npx lefthook --help` and its docs):
   - pre-commit, parallel: Prettier `--write` on staged files; one ESLint `--fix` command per JS/TS app with `root: apps/<app>/` and a JS/TS glob; one `ruff check --fix` + `ruff format` per Python app; all with `stage_fixed: true`.
   - commit-msg: `commitlint --edit {1}`.
   - pre-push: `turbo run check-types` and `turbo run test`.
   - Hooks are never bypassed; a failure is fixed and the commit retried.
 - **commitlint**: extends `@commitlint/config-conventional`.
-- **CI** (GitHub Actions): Node from `.nvmrc` with npm cache, `npm ci`, commitlint over the PR's commits, `format:check`, `turbo run lint check-types test build`, `playwright install --with-deps chromium`, `test:e2e`, upload the Playwright report on failure. Add `astral-sh/setup-uv` when there is a Python app.
+- **CI** (GitHub Actions): Node from `.nvmrc` with npm cache, `npm ci`, commitlint over the PR's commits, `format:check`, `turbo run lint check-types test build` (includes the Storybook build), `playwright install --with-deps chromium`, `test:e2e`, upload the Playwright report on failure. Add `astral-sh/setup-uv` when there is a Python app.
 - **Repo files**: `.editorconfig`, and `.nvmrc` at the root with the agreed Node version (major only, e.g. `24`). Every JS/TS project has one; `package.json` `engines.node` matches it, and CI reads it with `node-version-file: .nvmrc`.
 - **`.gitignore`** (commands, not a stored file): keep what the generators created, then append the stack entries from gitignore.io for the stacks actually used (valid names on 2026-12-11 include `node`, `python`, `nextjs`, `react`, `storybookjs`, `turbo`; check `curl -sL https://www.toptal.com/developers/gitignore/api/list`):
 
@@ -98,25 +124,37 @@ Run the generator, then meet the stack's requirements: [stacks/nextjs.md](stacks
 
 Requirements for every app:
 
-- Scripts `dev` (on its assigned port), `build`, `lint`, `check-types`, `test`; frontend apps also `test:e2e`, `playwright:install`, `storybook`, `build-storybook`.
-- **`@/` alias** → `./src/*` (tsconfig `paths`), mirrored in every tool that resolves imports: bundler, Vitest (`resolve.tsconfigPaths`), Storybook, Nest build. Shared packages are imported by workspace name (`@repo/ui`). No `../../` imports (lint enforces). For files outside `src/` (e.g. `.storybook/preview`), use a `package.json` `imports` entry such as `#storybook/*`.
-- **Domain folders**: `src/features/<domain>/` (frontend) or `src/<domain>/` (backend), specs next to the code. `src/shared/` or `packages/*` only for code two domains already use.
+- Scripts `dev` (on its assigned port), `build`, `lint`, `check-types`, `test`; frontend apps also `test:e2e` and `playwright:install`.
+- **`@/` alias** → `./src/*` (tsconfig `paths`), mirrored in every tool that resolves imports: bundler, Vitest (`resolve.tsconfigPaths`), Nest build. Shared packages are imported by workspace name (`@repo/ui/atoms/button`), never by path. No `../../` imports (lint enforces). `@/` is for apps only: inside a package it would resolve to the consuming app's `src`.
+- **Domain folders**: `src/features/<domain>/` (frontend) or `src/<domain>/` (backend), specs next to the code. `src/shared/` only for app code two domains already use; foundation UI always goes in `packages/ui`.
 - A first example in a domain folder (component or endpoint) with its spec, so every tool has something real to run.
 - **`.env.example`** in each app listing every environment variable the app reads (grep the code and configs: `process.env.*`, `import.meta.env.*`, `os.environ`, settings classes), names only with a short comment, no values. Real `.env*` files stay ignored.
 
-## 3. Frontend layer (apps with UI)
+## 3. Frontend layer (when the project has a UI app)
+
+From day one, even with a single web app: `packages/tailwind-config`, `packages/ui` and `apps/storybook`. Backend-only projects skip this layer.
 
 Requirements:
 
-- **Tailwind CSS v4** at `@latest`, set up per the framework's official Tailwind guide (generators usually do this; upgrade to latest).
-- **`@ui-sdk/react` + `@ui-sdk/core`** at `@latest`. Read `node_modules/@ui-sdk/react/docs/installation.md` and `styling-and-animation.md`. With Tailwind, the global stylesheet imports `@ui-sdk/core/layer.css`, then `tailwindcss`, then `@ui-sdk/core/web.css` in `layer(components)` (as of 0.1.0-beta.25). Components import per entry (`@ui-sdk/react/button`). Build from ui-sdk first; from scratch only when it has nothing suitable, and say why.
-- **Foundation UI (atomic design)**: generic, domain-free components live in `src/shared/ui/{atoms,molecules,organisms}` and move to `packages/ui/src/{atoms,molecules,organisms}` when a second app needs them. Atoms and molecules wrap or compose ui-sdk. Each has a Vitest spec and a Storybook story. Domain components stay in their domain folder.
+- **Tailwind CSS v4** at `@latest` in each app, set up per the framework's official Tailwind guide (generators usually do this; upgrade to latest).
+- **`packages/tailwind-config`** (`@repo/tailwind-config`): a CSS package, no `tailwind.config.js` (v4 is CSS-first; add one only if the current docs require it). `package.json` exports one stylesheet (e.g. `./styles.css`) and depends on `tailwindcss` and `@ui-sdk/core`. The stylesheet holds, in this order: the ui-sdk/Tailwind imports (below), `@source "../ui/src"` so every app generates the classes `packages/ui` uses (the path is relative to the stylesheet; without it the classes were missing from both apps' CSS, seen 2026-12-11), `@theme` design tokens, and `@layer base` styles. Each app's and `apps/storybook`'s global CSS starts with `@import "@repo/tailwind-config/styles.css";` and adds only app-specific styles.
+- **`@ui-sdk/react` + `@ui-sdk/core`** at `@latest`. Read `node_modules/@ui-sdk/react/docs/installation.md` and `styling-and-animation.md`. With Tailwind, the shared stylesheet imports `@ui-sdk/core/layer.css`, then `tailwindcss`, then `@ui-sdk/core/web.css` in `layer(components)` (as of 0.1.0-beta.25; re-check `installation.md`). Components import per entry (`@ui-sdk/react/button`). Build from ui-sdk first; from scratch only when it has nothing suitable, and say why.
+- **`packages/ui`** (`@repo/ui`): every foundation (generic, domain-free) component, in `src/{atoms,molecules,organisms}`; atoms and molecules wrap or compose `@ui-sdk/react` (a dependency of the package, with `react` as a peer). Each component file has its Vitest spec and its Storybook story next to it (`button.tsx`, `button.test.tsx`, `button.stories.tsx`). Apps keep only domain components in their domain folders.
+  - Source package, no build step: `exports` maps one wildcard per layer to the source (`"./atoms/*": "./src/atoms/*.tsx"`, same for molecules and organisms), so apps import per component: `import { Button } from "@repo/ui/atoms/button"`. Next.js 16 and Vite consumed it without `transpilePackages` (seen 2026-12-11).
+  - Inside the package, import siblings by the package's own name (`@repo/ui/atoms/button`) or `./`; never `@/`.
+  - Components that hold state or handlers start with `"use client"` (ui-sdk's own entries already do).
+  - Scripts `lint`, `check-types`, `test` (Vitest + Testing Library, below); extends `@repo/typescript-config/react.json` and `@repo/eslint-config/react`.
+  - Stories use CSF3 (`Meta` / `StoryObj` types from `@storybook/react-vite`, a dev dependency of the package). CSF factories would make the package import `apps/storybook`'s preview, a dependency in the wrong direction.
 - **Vitest + Testing Library**: `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` at `@latest`; a Vitest config separate from the app's bundler config (framework plugins such as TanStack Start's break under Vitest) with the React plugin, jsdom, a setup file that loads `@testing-library/jest-dom/vitest` and cleans up after each test, `resolve.tsconfigPaths`, include `src/**/*.test.{ts,tsx}`.
 - **Playwright** (`@playwright/test@latest` as a dev dependency; read `npm init playwright@latest -- --help` and the config docs): test dir `e2e/`; Chromium only; projects `mobile` (390×844, `isMobile`, `hasTouch`) and `desktop` (1440×900); `fullyParallel`; `forbidOnly` and retries on CI; trace, screenshot and video kept on failure; `webServer` running the app's `dev` on its port with `reuseExistingServer: true`; `playwright:install` script installs Chromium only (`--with-deps` only on CI).
 - **Page specs**: one per page. Wait for hydration before interacting with server-rendered pages (`waitUntil: 'networkidle'` or an equivalent ready signal; seen 2026-12-11: clicks on mobile were lost without it). Each spec runs an `@axe-core/playwright` scan and fails on `serious` or `critical` violations. Proof screenshots come from the specs (`PROOF=1` writes `proof/<page>-<project>.png`).
 - **Accessibility lint**: `eslint-plugin-jsx-a11y` **strict** rules (new code has no legacy to migrate, so strict costs nothing and catches more). If the framework config already registers the plugin (Next.js does), enable the strict rule set from that registered plugin instead of installing a second copy (its ESLint peer range may block install).
-- **Storybook** at latest (`npx storybook@latest init` with the framework type, `--yes --no-dev`, features docs and a11y; read `--help`): delete the generated demo stories; the preview imports the app's global CSS; stories use the current CSF format the generator sets up; `main.ts` must resolve its framework and addons in an npm monorepo (seen 2026-12-11: generated `getAbsolutePath` broke preset resolution, plain package names worked); `tsconfig` includes `.storybook/`; ESLint ignores `storybook-static/` (re-check after init: it rewrites the ESLint config).
-- ESLint ignores every build/test output dir (`dist`, `.output`, `.next`, `storybook-static`, `playwright-report`, `test-results`).
+- **`apps/storybook`**: Storybook as its own app, never inside a web app or `packages/ui`. Create `apps/storybook/package.json` (depends on `@repo/ui`, `@repo/tailwind-config`, `react`, `react-dom`; dev: `vite`, `@vitejs/plugin-react`, `@tailwindcss/vite`, `tailwindcss`), then from that folder `npx storybook@latest init --type react --builder vite --features docs a11y --yes --no-dev --no-agent` (read `--help`). Then:
+  - Delete the generated demo `stories/`; convert the generated `.storybook/main.js` / `preview.jsx` to TypeScript.
+  - `main.ts`: `stories` globs `../../../packages/ui/src/**/*.stories.@(ts|tsx)` (and any other package with stories); framework `@storybook/react-vite` and addons by plain package name (the generated `getAbsolutePath` broke preset resolution in an npm monorepo, seen 2026-12-11).
+  - `vite.config.ts` with the React and Tailwind plugins; `src/styles.css` imports `@repo/tailwind-config/styles.css`; the preview imports it and sets the a11y addon to fail on violations (`a11y: { test: "error" }`).
+  - Scripts: `dev` (`storybook dev -p 6006 --no-open`), `build` (`storybook build`), `lint`, `check-types`; `tsconfig` extends `react.json` and includes `.storybook/` and `src/`. Turbo runs it with every other app (`dev`, `build`), and CI builds it.
+- ESLint ignores every build/test output dir through `@repo/eslint-config`'s `base` ignores (re-check after `storybook init`: it may rewrite the ESLint config).
 - **Assets**: an `asset:add` script that meets the `add-asset` skill's requirements, with `sharp` as a dev dependency.
 
 ## 4. Install, hooks, skills
@@ -133,8 +171,9 @@ Run the `setup-skills` skill (skills + `AGENTS.md` Workflow/Verify/Proof).
 
 - [ ] `npm install` clean, hooks present in `.git/hooks`
 - [ ] `npm run format && npm run format:check`
-- [ ] `npx turbo run lint check-types test build build-storybook`
-- [ ] lint rejects a `../../` import and an `<img>` without `alt` (try once, then delete)
+- [ ] `npx turbo run lint check-types test build`: covers every app, `packages/ui` (lint, types, specs) and `apps/storybook` (its `build` is the Storybook build)
+- [ ] each web app's built CSS contains a class used only in `packages/ui` (proves `@source`); `storybook-static/index.json` lists the `packages/ui` stories
+- [ ] lint rejects a `../../` import and an `<img>` without `alt` in every web app and in `packages/ui` (try once, then delete)
 - [ ] `PROOF=1 npm run test:e2e`: every page spec passes at both viewports with no serious/critical axe violations; look at `proof/*.png`
 - [ ] `npm run dev`: every app answers on its port
 - [ ] a bad commit message is rejected by commitlint; `git commit -m "chore: scaffold <name>"` passes all hooks
