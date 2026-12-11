@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: "Adopt an existing repo into Eli Manrique's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to \"set up skills\", \"update skills\", \"configurar skills\", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, offers Eli Manrique's missing standard setup (hooks, commitlint, lint and a11y, aliases, tests, Playwright, CI), and ends with a gaps report."
+description: "Adopt an existing repo into Eli Manrique's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to \"set up skills\", \"update skills\", \"configurar skills\", or when AGENTS.md has no Verify/Proof section. Installs once into .agents/skills (Codex, Grok) with a .claude/skills symlink for Claude, scans the repo's scripts, tests, CI and screenshot tooling, offers Eli Manrique's missing standard setup (hooks, commitlint, lint and a11y, aliases, tests, Playwright, CI), and ends with a gaps report."
 ---
 
 # Setup skills
@@ -13,26 +13,37 @@ Safe to rerun: every step updates in place.
 
 ## 1. Install or update the skills
 
+Layout: **one real folder, `.agents/skills/`** (Codex and Grok read it directly; so do Cursor, Gemini CLI, Copilot, OpenCode and others), plus **one committed directory symlink `.claude/skills -> ../.agents/skills`** so Claude Code, which reads only `.claude/skills/`, sees the same folder, including skills added later. No per-skill links, no `.grok/skills/`.
+
 Needs Node.js 22.20+. From the repo root:
 
 ```sh
-npx skills add nopitown/workflow --skill '*' -a codex -a claude-code -a grok -y
-npx skills add mattpocock/skills --skill codebase-design --skill domain-modeling --skill improve-codebase-architecture --skill prototype --skill grill-me --skill grilling -a codex -a claude-code -a grok -y
+npx skills add nopitown/workflow --skill '*' -a codex -y
+npx skills add mattpocock/skills --skill codebase-design --skill domain-modeling --skill improve-codebase-architecture --skill prototype --skill grill-me --skill grilling -a codex -y
 ```
 
 The second command installs upstream skills from [mattpocock/skills](https://github.com/mattpocock/skills), by name (the CLI finds them in nested folders such as `skills/engineering/`). `grilling` is required: `grill-me` and `improve-codebase-architecture` call it. Never copy upstream skills into this repo or edit them; they stay pinned and updatable through `skills-lock.json`.
 
-- `codex` installs to `.agents/skills/` (the shared location also read by Cursor, Gemini CLI, Copilot, OpenCode and others).
-- `claude-code` installs to `.claude/skills/`, `grok` (Grok Build) to `.grok/skills/`, as links to `.agents/skills/`.
+- `-a codex` installs real folders to `.agents/skills/`. Do not add `-a claude-code` or `-a grok`: they create per-skill links in `.claude/skills/` and `.grok/skills/`.
 - `skills-lock.json` pins the source commit. On a rerun (update), also run `npx skills update -p -y` so the pinned commit moves forward for skills that were already installed.
 
-Then check that every agent sees every skill:
+Then link Claude Code to the same folder:
+
+- **`.claude/skills` missing**: `mkdir -p .claude && ln -s ../.agents/skills .claude/skills`.
+- **Already the symlink** (`readlink .claude/skills` prints `../.agents/skills`): nothing to do.
+- **A real folder from an older install or hand-written skills**: per-skill links into `.agents/skills/` are dropped. Real skill folders move into `.agents/skills/` first (`git mv` when tracked); if a name already exists there with different content, ask Eli Manrique which to keep before touching either. When `.claude/skills/` holds nothing else, remove it and create the symlink. Other content in `.claude/` (settings, commands, agents) stays.
+- **`.grok/skills/` from an older install**: remove it when it holds only links into `.agents/skills/`; real skills in it move into `.agents/skills/` the same way. Grok reads `.agents/skills/` directly.
+
+Check that every agent sees every skill and that git stores a symlink:
 
 ```sh
-for d in .agents/skills .claude/skills .grok/skills; do for s in workflow new-project setup-skills ship-pr verify add-asset codebase-design domain-modeling improve-codebase-architecture prototype grill-me grilling; do test -f "$d/$s/SKILL.md" || echo "missing $d/$s"; done; done
+for s in workflow new-project setup-skills ship-pr verify add-asset codebase-design domain-modeling improve-codebase-architecture prototype grill-me grilling; do test -f ".agents/skills/$s/SKILL.md" || echo "missing .agents/skills/$s"; test -f ".claude/skills/$s/SKILL.md" || echo "not visible to Claude: $s"; done
+git add .claude/skills && git ls-files -s .claude/skills   # mode 120000 = symlink
 ```
 
-If anything is missing (CLI failed, no Node, symlinks unsupported e.g. on Windows), rerun with `--copy`, or copy the folders yourself from `.agents/skills/<name>/` (or a clone of the source repo) into the missing directory. Commit the skill folders and `skills-lock.json`.
+Optional live check (verified 2026-12-11 with Claude Code 2.1.339): `claude -p "List the names of the skills available to you"` includes a skill that exists only in `.agents/skills/`.
+
+**Windows**: symlinks need Developer Mode (or admin) and `git config core.symlinks true` before cloning; otherwise git checks the link out as a small text file and Claude Code sees no skills. If symlinks cannot be enabled, fall back to `-a claude-code` (per-skill links, or `--copy` for real copies) and say so in the report. Commit `.agents/skills/`, the `.claude/skills` symlink and `skills-lock.json`.
 
 ## 2. Scan the repo
 
