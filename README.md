@@ -1,0 +1,57 @@
+# workflow
+
+Shared agent skills for Claude Code, Codex and Grok. One set of `SKILL.md` files, the same in every repo.
+
+## Principle
+
+- **Skills are generic.** They describe *how* to work (test first, capture proof, ship a PR) and are identical across repos. Do not edit an installed skill to fit one project.
+- **Repo facts live in that repo's `AGENTS.md`.** Exact verify commands, how to start the app, how to take screenshots, viewports, upload method, push/approval rules. Skills read them from there.
+- `CLAUDE.md` contains `@AGENTS.md`, so Claude reads the same file Codex and Grok read.
+
+## Skills
+
+| Skill | Use it for |
+|---|---|
+| [`setup-skills`](skills/setup-skills/SKILL.md) | Install/update these skills in a repo, scan it, write `## Verify` and `## Proof` in `AGENTS.md`, report gaps. |
+| [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first for behavior, screenshots at 390px and 1440px for visuals, run Verify commands, report what was not verified. |
+| [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review the diff, verify, fix, capture proof, open the PR with a `## Proof` section. |
+
+## Setup (one command per repo)
+
+From the repo root (Node.js 22.20+):
+
+```sh
+npx skills add nopitown/workflow --skill '*' -a codex -a claude-code -a grok -y
+```
+
+Then ask your agent to **run the `setup-skills` skill**. It scans the repo, writes the managed `## Verify` and `## Proof` sections in `AGENTS.md`, creates `CLAUDE.md` if missing, and ends with a gaps report.
+
+Commit `.agents/skills/`, `.claude/skills/`, `.grok/skills/`, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`.
+
+## Update
+
+Ask the agent to run `setup-skills` again. It reruns `npx skills add ...` (picks up new skills) and `npx skills update -p -y` (moves the pin in `skills-lock.json` to the latest commit), then refreshes the managed `AGENTS.md` sections without touching the rest of the file.
+
+## Where things go
+
+Installed by the [`skills` CLI](https://github.com/vercel-labs/skills) (checked against v1.10.1):
+
+| Agent | Directory | How |
+|---|---|---|
+| Codex (and other `.agents` readers: Cursor, Gemini CLI, Copilot, OpenCode, ...) | `.agents/skills/<name>/` | real files (canonical copy) |
+| Claude Code | `.claude/skills/<name>/` | symlink → `.agents/skills/<name>` |
+| Grok Build | `.grok/skills/<name>/` | symlink → `.agents/skills/<name>` |
+
+Where symlinks do not work (e.g. some Windows setups), add `--copy`.
+
+**Verified** (by running the command above against a local checkout of this repo, `skills@1.10.1`): the three directories are created, Claude and Grok get relative symlinks into `.agents/skills`, and `skills-lock.json` records each skill with a content hash. For a GitHub source the CLI docs say the lock also records the `commit`.
+
+**Assumed, not verified here**: that Grok Build loads project skills from `.grok/skills/` (taken from the `skills` CLI agent table, not from Grok's own docs), and that a GitHub install pins and updates the commit as the CLI docs describe (only a local-path install was run).
+
+## Layout
+
+```
+skills/<name>/SKILL.md   # one folder per skill, frontmatter: name + description
+```
+
+Add a skill by creating a new folder with a `SKILL.md`; keep it generic and push repo-specific facts into `AGENTS.md` instructions instead.
