@@ -25,6 +25,8 @@ Review as a strict reviewer, not the author. Look for:
 
 Fix what you find. Note anything you deliberately leave for the PR description.
 
+If the work settled a design decision or introduced/changed a domain term, record it with the `domain-modeling` skill (ADR in the repo's decisions folder, `GLOSSARY.md`) and mention it in the PR summary.
+
 ## 3. Verify
 
 Follow the `verify` skill: run every command in `## Verify`, fix failures, re-run until green. A failure that also happens on the base branch is reported, not hidden.

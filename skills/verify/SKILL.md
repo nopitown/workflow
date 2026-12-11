@@ -47,6 +47,7 @@ End with a short verification report:
 - Commands run, each with pass/fail (and test counts when available).
 - Tests added, and that each was seen failing first.
 - Screenshots/videos captured: viewport + state for each.
+- Decisions made along the way (e.g. a behavior chosen when the spec was silent): record lasting ones with the `domain-modeling` skill (ADR or `GLOSSARY.md`), list the rest here.
 - **Not verified**: anything you could not run or check, and why (missing env vars, no test setup, no browser, flaky external service). Never leave this out; write "nothing" if it is truly empty.
 
 Do not claim "works", "fixed" or "done" for anything that is not backed by a command or capture in this report.
