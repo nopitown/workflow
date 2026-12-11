@@ -64,6 +64,8 @@ Follow the `verify` skill:
 - While working, run only the affected specs; run the full e2e suite before shipping.
 - Run every `## Verify` command from `AGENTS.md` before saying done; report what was not verified.
 
+Before adding a framework, tool or major dependency, or changing the Node version, ask whether there is a version preference; recommend the latest (Node: current LTS) unless the repo already pins a major it must match. Every JS/TS repo has a root `.nvmrc`; keep `engines.node` and CI in line with it.
+
 Follow the request's authorization for commits, pushes and other external actions. Commits use Conventional Commits (`type(scope): summary`, e.g. `feat(cart): add empty state`, `fix(auth): handle expired token`; types: feat, fix, refactor, test, docs, style, perf, build, ci, chore). Never skip git hooks (lefthook, husky, pre-commit, ...): no `--no-verify`, `-n`, `HUSKY=0`, `LEFTHOOK=0` or similar. If lefthook, husky or commitlint rejects a commit, read the failure, fix the cause (lint, format, types, tests, message format) and retry; repeat until it passes. If the fix needs changes outside the task's scope, stop and report instead.
 
 ## 4. Impact
