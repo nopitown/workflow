@@ -42,6 +42,7 @@ It asks what you are building (one question at a time), recommends a stack (Next
 - per app: `@/` aliases, domain folders, Vitest (or pytest), and for UI apps Tailwind v4, `@ui-sdk/react`, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), jsx-a11y strict, Storybook, an `asset:add` script;
 - CI running format, lint, types, tests, build and e2e;
 - a `.gitignore` built from the generators' files plus gitignore.io stack entries and Eli Manrique's required entries, and an `.env.example` per app (names only). OS and editor files (`.DS_Store`, `.idea/`, `.vscode/` settings) belong in your global `~/.config/git/ignore`, not in repos;
+- Orca worktree setup: a `.worktreeinclude` copying the gitignored env files into each new worktree, and an `orca.yaml` whose setup installs dependencies from the lockfile and opens a Dev Server tab;
 - `setup-skills` already run, and a first commit that passed every hook.
 
 ### Existing repo
