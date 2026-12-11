@@ -15,7 +15,10 @@ Needs Node.js 22.20+. From the repo root:
 
 ```sh
 npx skills add nopitown/workflow --skill '*' -a codex -a claude-code -a grok -y
+npx skills add mattpocock/skills --skill codebase-design --skill domain-modeling --skill improve-codebase-architecture --skill prototype --skill grill-me --skill grilling -a codex -a claude-code -a grok -y
 ```
+
+The second command installs upstream skills from [mattpocock/skills](https://github.com/mattpocock/skills), by name (the CLI finds them in nested folders such as `skills/engineering/`). `grilling` is required: `grill-me` and `improve-codebase-architecture` call it. Never copy upstream skills into this repo or edit them; they stay pinned and updatable through `skills-lock.json`.
 
 - `codex` installs to `.agents/skills/` (the shared location also read by Cursor, Gemini CLI, Copilot, OpenCode and others).
 - `claude-code` installs to `.claude/skills/`, `grok` (Grok Build) to `.grok/skills/`, as links to `.agents/skills/`.
@@ -24,10 +27,10 @@ npx skills add nopitown/workflow --skill '*' -a codex -a claude-code -a grok -y
 Then check that every agent sees every skill:
 
 ```sh
-for d in .agents/skills .claude/skills .grok/skills; do for s in setup-skills ship-pr verify; do test -f "$d/$s/SKILL.md" || echo "missing $d/$s"; done; done
+for d in .agents/skills .claude/skills .grok/skills; do for s in setup-skills ship-pr verify codebase-design domain-modeling improve-codebase-architecture prototype grill-me grilling; do test -f "$d/$s/SKILL.md" || echo "missing $d/$s"; done; done
 ```
 
-If anything is missing (CLI failed, no Node, symlinks unsupported e.g. on Windows), rerun with `--copy`, or copy the folders yourself from `.agents/skills/<name>/` (or a clone of `nopitown/workflow`, `skills/<name>/`) into the missing directory. Commit the skill folders and `skills-lock.json`.
+If anything is missing (CLI failed, no Node, symlinks unsupported e.g. on Windows), rerun with `--copy`, or copy the folders yourself from `.agents/skills/<name>/` (or a clone of the source repo) into the missing directory. Commit the skill folders and `skills-lock.json`.
 
 ## 2. Scan the repo
 
