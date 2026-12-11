@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: Adopt an existing repo into the owner's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to "set up skills", "update skills", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, offers the owner's missing templates (hooks, commitlint, tests, Playwright, CI), and ends with a gaps report.
+description: Adopt an existing repo into the owner's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to "set up skills", "update skills", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, offers the owner's missing standard setup (hooks, commitlint, lint and a11y, aliases, tests, Playwright, CI), and ends with a gaps report.
 ---
 
 # Setup skills
@@ -29,7 +29,7 @@ The second command installs upstream skills from [mattpocock/skills](https://git
 Then check that every agent sees every skill:
 
 ```sh
-for d in .agents/skills .claude/skills .grok/skills; do for s in workflow setup-skills ship-pr verify codebase-design domain-modeling improve-codebase-architecture prototype grill-me grilling; do test -f "$d/$s/SKILL.md" || echo "missing $d/$s"; done; done
+for d in .agents/skills .claude/skills .grok/skills; do for s in workflow new-project setup-skills ship-pr verify add-asset codebase-design domain-modeling improve-codebase-architecture prototype grill-me grilling; do test -f "$d/$s/SKILL.md" || echo "missing $d/$s"; done; done
 ```
 
 If anything is missing (CLI failed, no Node, symlinks unsupported e.g. on Windows), rerun with `--copy`, or copy the folders yourself from `.agents/skills/<name>/` (or a clone of the source repo) into the missing directory. Commit the skill folders and `skills-lock.json`.
@@ -86,7 +86,7 @@ Create `AGENTS.md` if missing. Keep every existing line. Own only the content be
 - `codebase-design` / `improve-codebase-architecture`: when the owner asks for a refactor or an architecture review.
 - Frontend: follow the `workflow` skill's FRONTEND.md (ui-sdk first, atomic foundation UI, typography variants, no `useEffect`, server components + client islands, jsx-a11y + axe, `add-asset` for images, `@/` imports). Repo specifics: <token file, typography variants, image dir, breakpoints>.
 - Code organization: by domain (`features/<domain>/` with its own specs), not by technical type. Extract to a shared module/package only when two or more domains actually need it and it makes change easier; no speculative abstractions.
-- `verify` before claiming done; `ship-pr` for "code review and send PR".
+- `verify` before claiming done; `ship-pr` for "code review and send PR"; `add-asset` for any image or static asset (2x rendered size, WebP/SVG, never by hand).
 - Commits: Conventional Commits (`feat(scope): ...`, `fix: ...`). Never bypass or disable git hooks (no `--no-verify`, `HUSKY=0`, `LEFTHOOK=0`); if a hook or commitlint rejects a commit, fix the cause and retry until it passes, or stop and report if the fix is out of scope.
 - `grill-me` and `improve-codebase-architecture` only run when named explicitly, e.g. `/grill-me` or "use grill-me".
 - Diagrams: the owner learns best from diagrams. When explaining a plan, architecture, flow or how something works, include one (`mermaid` in markdown, PRs and ADRs; an inline visual in chat when supported). PRs that change a flow include a small diagram of it.

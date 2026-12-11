@@ -51,6 +51,8 @@ Read the relevant code and docs first. Know the problem, whether the change solv
 
 ## 3. Build
 
+Requests to add an image, logo, icon or other static asset ("add this image", "agrega esta imagen") go to the `add-asset` skill.
+
 UI work follows [FRONTEND.md](FRONTEND.md) (components, typography variants, no `useEffect`, server components with client islands, accessibility, images, `@/` imports).
 
 Follow the `verify` skill:
