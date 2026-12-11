@@ -99,7 +99,9 @@ Create `AGENTS.md` if missing. Keep every existing line. Own only the content be
 ```markdown
 ## Workflow
 <!-- workflow:workflow:start (managed by setup-skills) -->
-- Start every change/fix/build request with the `workflow` skill: clarify → plan → build (`verify`) → ship (`ship-pr`) → record (`domain-modeling`).
+- Start every change/fix/build request with the `workflow` skill: clarify → plan → build (`verify`) → impact map → ship (`ship-pr`) → record (`domain-modeling`).
+- Web testing: Playwright only (local install, commands in `## Verify`). Every page added or changed gets an e2e spec; run affected specs while working, the full suite before shipping.
+- Before shipping, map the regression impact: changed symbols → usages → pages → covering tests (mermaid + table), and run those specs.
 - `grill-me`: only for unclear or large requests, or when the owner asks. Small, clear changes go straight to work.
 - `prototype`: answer a UI or logic question with throwaway code before building the real thing.
 - When using `prototype`: always at least 3 options, all in ONE page with tabs to switch between them (not separate pages or routes, not stacked one after another).
