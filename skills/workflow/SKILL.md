@@ -45,6 +45,8 @@ Read the relevant code and docs first. Know the problem, whether the change solv
 ## 2. Plan
 
 - If the change alters module structure (new modules, moved responsibilities, new seams or interfaces), use the `codebase-design` skill to shape it.
+- **Organize by domain**, not by technical type: `features/<domain>/` (or `src/<domain>/` in a backend) holds that domain's components, routes/handlers, services, types and specs. No top-level `components/`, `services/`, `utils/` buckets for domain code.
+- **Extract shared code only when it pays off**: move code to a shared module (`src/shared/`, or a `packages/*` package in a monorepo) only when at least two domains actually use it and sharing makes future changes easier. Until then, keep it in its domain. No speculative abstractions, generic helpers "for later", or layers with one implementation. `codebase-design` vocabulary applies: prefer deep modules with small interfaces.
 - For anything beyond a small change, state the plan briefly **with a diagram** (see Diagrams) before building.
 
 ## 3. Build
