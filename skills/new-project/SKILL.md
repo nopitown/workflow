@@ -165,7 +165,7 @@ npx lefthook install              # if .git/hooks lacks pre-commit, commit-msg, 
 npm run playwright:install -w <app>
 ```
 
-Run the `setup-skills` skill (skills + `AGENTS.md` Workflow/Verify/Proof).
+Run the `setup-skills` skill (skills into `.agents/skills/` with the `.claude/skills` symlink, + `AGENTS.md` Workflow/Verify/Proof).
 
 ## 5. Verification checklist (all must pass; fix the setup, never the check)
 
@@ -180,6 +180,7 @@ Run the `setup-skills` skill (skills + `AGENTS.md` Workflow/Verify/Proof).
 - [ ] `npx lefthook run pre-push` passes
 - [ ] `git status --porcelain` is empty after install, build, tests, e2e and Storybook build (every generated file is either committed or ignored)
 - [ ] `.nvmrc` exists at the root and `nvm use` (or `fnm use`) picks the agreed Node version; versions in `package.json` match what was agreed in step 0
+- [ ] skills live only in `.agents/skills/`; `.claude/skills` is a committed symlink to `../.agents/skills` (`git ls-files -s .claude/skills` shows mode `120000`); there is no `.grok/skills/`
 - [ ] `git check-ignore .env` matches and `git check-ignore .env.example` does not
 - [ ] `.worktreeinclude` and `orca.yaml` exist at the root; every `.worktreeinclude` pattern only matches gitignored files (create the env files, run `git check-ignore -v` on each)
 - [ ] `orca.yaml` parses as YAML (`ruby -ryaml -e 'YAML.load_file("orca.yaml")'` or any YAML parser; `orca vm env doctor` reports a broken file as "No setup script is configured", so do not rely on it for parsing)
