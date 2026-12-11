@@ -51,6 +51,7 @@ Find facts; do not guess. Record the exact command for each item, or "none".
 - **CI**: `.github/workflows/*` (or other CI config): which of the above it runs, on which events.
 - **Viewports**: any required breakpoints in design tokens, Tailwind config, Playwright projects or docs. 390px and 1440px are always required.
 - **Decisions**: existing ADR folder (`docs/adr/`, `docs/decisions/`, `adr/`, ...) and `GLOSSARY.md`. If none exists, use `docs/adr/` (the `domain-modeling` default); do not create it until the first ADR.
+- **Orca worktree setup**: `.worktreeinclude` (which env files it copies, and whether each is gitignored) and `orca.yaml` (`scripts.setup`, `defaultTabs`, `worktree.sharedDirectories`). An `orca.yml` is not read by Orca; report it.
 - **Repo rules**: existing `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, PR template, push/approval rules.
 
 Run each Verify command once to confirm it works. Note any that fail.
@@ -148,6 +149,7 @@ End with a report to the user:
   - commit history or CI not enforcing Conventional Commits
   - JS/TS repo without a root `.nvmrc`, or with one that disagrees with `engines.node` or the CI Node version
   - `.gitignore` missing entries (`.env*` with `!.env.example`, `.turbo/`, `coverage/`, build outputs, `playwright-report/`, `test-results/`, `storybook-static/`, `proof/`), tracked files that should be ignored (`git ls-files -ci --exclude-standard`), `git status` not clean after build/tests, no `.env.example` or env vars read in code but missing from it
+  - no `.worktreeinclude`, or one listing tracked files (e.g. `.env.example`) or missing local env files the apps read; no `orca.yaml` (or only `orca.yml`), no `scripts.setup` installing dependencies, setup that fails (`orca vm env doctor --path <fresh clone> --run-setup`), or no Dev Server tab in `defaultTabs`
   - TypeScript without `@/` path aliases, or with `../../` imports (count them) and no lint rule against them
   - UI code without `eslint-plugin-jsx-a11y`, or page specs without an axe scan
   - foundation UI not organized as atoms/molecules/organisms, or built from scratch where `@ui-sdk/react` has a component (only when the repo uses ui-sdk)
@@ -174,5 +176,6 @@ Eli Manrique's standard setup is described as commands and requirements in the `
 - **CI**: format check, lint, type check, tests, build, e2e, commitlint on PRs.
 - **`.gitignore`**: keep the existing file; append the missing stack entries from gitignore.io (`curl -sL "https://www.toptal.com/developers/gitignore/api/<node,python,nextjs,turbo,...>"`), ensure `.env*` except `.env.example`, `.turbo/`, `coverage/`, build outputs, `playwright-report/`, `test-results/`, `storybook-static/`, `proof/` are ignored, and deduplicate. OS/editor files go in the global `~/.config/git/ignore`, not the repo.
 - **`.env.example`**: listing every env var the code reads, names only.
+- **Orca worktree setup**: `.worktreeinclude` and `orca.yaml` per `new-project`'s base layer (gitignored env files only; setup installs from the lockfile with the repo's package manager and stacks; a Dev Server tab). If the repo already shares `node_modules` through `worktree.sharedDirectories`, keep it unless Eli Manrique wants installs per worktree; do not rename `orca.yml` without asking.
 
 Do not fix other gaps unless asked; report them.
