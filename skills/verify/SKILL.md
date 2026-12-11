@@ -48,6 +48,8 @@ Each spec covers, in both viewport projects (mobile 390, desktop 1440):
 - key content and navigation (primary links and where they lead);
 - main interactions (forms, menus, toggles, dialogs), including the mobile variant when it differs (e.g. hamburger menu);
 - user-facing locators (`getByRole`, `getByLabel`, `getByText`), no fixed sleeps.
+- an `@axe-core/playwright` scan of the page that fails on `serious` or `critical` violations;
+- for server-rendered pages, waiting for hydration before interacting (clicks before hydration are lost).
 
 ### Proof comes from the specs
 

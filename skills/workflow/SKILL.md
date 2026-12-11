@@ -51,6 +51,8 @@ Read the relevant code and docs first. Know the problem, whether the change solv
 
 ## 3. Build
 
+UI work follows [FRONTEND.md](FRONTEND.md) (components, typography variants, no `useEffect`, server components with client islands, accessibility, images, `@/` imports).
+
 Follow the `verify` skill:
 
 - Behavior change: failing test first, then the code.

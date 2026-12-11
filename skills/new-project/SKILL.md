@@ -67,7 +67,7 @@ Requirements:
 - **commitlint**: extends `@commitlint/config-conventional`.
 - **CI** (GitHub Actions): Node from `.nvmrc` with npm cache, `npm ci`, commitlint over the PR's commits, `format:check`, `turbo run lint check-types test build`, `playwright install --with-deps chromium`, `test:e2e`, upload the Playwright report on failure. Add `astral-sh/setup-uv` when there is a Python app.
 - **Repo files**: `.editorconfig`, `.nvmrc`, `.gitignore` additions for `proof/`, `test-results/`, `playwright-report/`, `storybook-static/`, `.turbo/`, `.venv/`, `__pycache__/`.
-- **AGENTS.md** top section: what the project is, the layout diagram, the domain-organization rule, how to run tasks for one app (`npx turbo run <task> --filter=<app>`). `CLAUDE.md` contains `@AGENTS.md`. `setup-skills` adds the managed sections.
+- **AGENTS.md** top section: what the project is, the layout diagram, the domain-organization rule, for frontend apps a pointer to the workflow skill's FRONTEND.md plus the repo specifics it needs (token file, typography variants, image dir, breakpoints), how to run tasks for one app (`npx turbo run <task> --filter=<app>`). `CLAUDE.md` contains `@AGENTS.md`. `setup-skills` adds the managed sections.
 
 ## 2. Stack layer (each app in `apps/<app>`)
 

@@ -84,6 +84,7 @@ Create `AGENTS.md` if missing. Keep every existing line. Own only the content be
 - When using `prototype`: always at least 3 options, all in ONE page with tabs to switch between them (not separate pages or routes, not stacked one after another).
 - `domain-modeling`: record agreed decisions as ADRs in `<decisions dir, e.g. docs/adr/>` and terms in `GLOSSARY.md`.
 - `codebase-design` / `improve-codebase-architecture`: when the owner asks for a refactor or an architecture review.
+- Frontend: follow the `workflow` skill's FRONTEND.md (ui-sdk first, atomic foundation UI, typography variants, no `useEffect`, server components + client islands, jsx-a11y + axe, `add-asset` for images, `@/` imports). Repo specifics: <token file, typography variants, image dir, breakpoints>.
 - Code organization: by domain (`features/<domain>/` with its own specs), not by technical type. Extract to a shared module/package only when two or more domains actually need it and it makes change easier; no speculative abstractions.
 - `verify` before claiming done; `ship-pr` for "code review and send PR".
 - Commits: Conventional Commits (`feat(scope): ...`, `fix: ...`). Never bypass or disable git hooks (no `--no-verify`, `HUSKY=0`, `LEFTHOOK=0`); if a hook or commitlint rejects a commit, fix the cause and retry until it passes, or stop and report if the fix is out of scope.
