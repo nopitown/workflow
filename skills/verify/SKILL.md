@@ -24,6 +24,13 @@ Repo facts (commands, viewports, screenshot scripts) live in the repo's `AGENTS.
 
 For a bug fix, the failing test reproduces the bug. Do not skip the failing step because the fix is "obvious".
 
+### Spec coverage (every file you add or change)
+
+- **Backend**: every service, controller/route, handler and util file has a spec next to it or in the mirrored test folder. TypeScript: Vitest (`*.spec.ts` / `*.test.ts`). Python: pytest (`tests/<domain>/test_<module>.py`).
+- **Frontend components**: every component has a Vitest spec with Testing Library (`Component.test.tsx`): renders, key states, interactions, accessible names. Query by role/label/text, not by class or test id when a role exists.
+- **Storybook**: stories for reusable/shared UI components and their visual states (variants, empty, loading, error, long content). Not for one-off page sections. Update stories when a shared component's variants or states change.
+- Touching a file that has no spec: add one for the behavior you touch.
+
 ## 3. Web pages and visual changes: Playwright e2e
 
 Playwright is the only browser tool for web testing: no other browser automation, no ad-hoc browser tools. It runs from the repo's local install (`## Verify` commands), never a fresh `npx` download.
@@ -105,7 +112,7 @@ Run every command in `## Verify` (typecheck, lint, tests, build, full e2e suite 
 End with a short verification report:
 
 - Commands run, each with pass/fail (and test counts when available).
-- Tests added, and that each was seen failing first.
+- Tests added (unit/component/e2e), and that each was seen failing first; files touched that still have no spec.
 - E2E specs added, updated or deleted, and the full e2e result.
 - Impact map (diagram + table), the affected specs run, and any untested usage.
 - Screenshots/videos captured: viewport + state for each.

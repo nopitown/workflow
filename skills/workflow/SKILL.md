@@ -54,6 +54,7 @@ Read the relevant code and docs first. Know the problem, whether the change solv
 Follow the `verify` skill:
 
 - Behavior change: failing test first, then the code.
+- Every backend file (service, controller/route, handler, util) has a spec (Vitest for TS, pytest for Python); every frontend component has a Vitest + Testing Library spec; reusable components have Storybook stories for their states.
 - Web page added, changed or removed: create, update or delete its Playwright e2e spec (renders, key content and navigation, main interactions, both viewports). Playwright is the only browser tool.
 - Visual change: proof screenshots at 390px and 1440px (plus any viewports in `AGENTS.md`) taken by those specs, looked at before reporting.
 - While working, run only the affected specs; run the full e2e suite before shipping.

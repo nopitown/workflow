@@ -101,6 +101,7 @@ Create `AGENTS.md` if missing. Keep every existing line. Own only the content be
 <!-- workflow:workflow:start (managed by setup-skills) -->
 - Start every change/fix/build request with the `workflow` skill: clarify → plan → build (`verify`) → impact map → ship (`ship-pr`) → record (`domain-modeling`).
 - Web testing: Playwright only (local install, commands in `## Verify`). Every page added or changed gets an e2e spec; run affected specs while working, the full suite before shipping.
+- Specs: every backend file (service, controller/route, handler, util) has a spec (Vitest / pytest); every frontend component has a Vitest + Testing Library spec; reusable components have Storybook stories.
 - Before shipping, map the regression impact: changed symbols → usages → pages → covering tests (mermaid + table), and run those specs.
 - `grill-me`: only for unclear or large requests, or when the owner asks. Small, clear changes go straight to work.
 - `prototype`: answer a UI or logic question with throwaway code before building the real thing.
@@ -165,6 +166,8 @@ End with a report to the user:
   - no tests, or test command fails
   - no type check / lint / build
   - web project without Playwright set up (step 3), or setup that failed
+  - backend files without a spec: services, controllers/routes, handlers, utils with no matching `*.spec.*` / `*.test.*` / `tests/**/test_*.py` (list them)
+  - frontend components without a Vitest spec, and reusable/shared components without a Storybook story (list them)
   - pages without an e2e spec: list each route (from the router: `app/**/page.*`, `pages/**`, `src/routes/**`, `src/pages/**`, HTML files, ...) that no spec in the e2e dir visits
   - no Storybook (only if the repo has a component library)
   - CI does not run tests, type check, lint or build (name which)
