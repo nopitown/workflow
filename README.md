@@ -12,9 +12,24 @@ Shared agent skills for Claude Code, Codex and Grok. One set of `SKILL.md` files
 
 | Skill | Use it for |
 |---|---|
-| [`setup-skills`](skills/setup-skills/SKILL.md) | Install/update these skills in a repo, scan it, write `## Verify` and `## Proof` in `AGENTS.md`, report gaps. |
+| [`setup-skills`](skills/setup-skills/SKILL.md) | Install/update these skills in a repo, scan it, install the upstream skills below, write `## Workflow`, `## Verify` and `## Proof` in `AGENTS.md`, report gaps. |
 | [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first for behavior, screenshots at 390px and 1440px for visuals, run Verify commands, report what was not verified. |
 | [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review the diff, verify, fix, capture proof, open the PR with a `## Proof` section. |
+
+## Upstream skills (installed, not copied)
+
+`setup-skills` also installs these from [mattpocock/skills](https://github.com/mattpocock/skills). They are never copied into this repo, so `skills-lock.json` pins their commit and `setup-skills` updates them.
+
+| Skill | Why |
+|---|---|
+| `grill-me` | Interview the owner before starting, for unclear or large requests or when asked. Runs only when named (`/grill-me`, "use grill-me"). |
+| `grilling` | The interview itself. Required by `grill-me` and `improve-codebase-architecture`, which call it. |
+| `prototype` | Throwaway code to settle a UI or logic question before building. |
+| `domain-modeling` | Record agreed decisions: ADRs (`docs/adr/` by default) and `GLOSSARY.md`. `ship-pr` and `verify` point to it. |
+| `codebase-design` | Vocabulary and principles for deep modules when improving code. |
+| `improve-codebase-architecture` | Architecture review with a report of refactor candidates. Runs only when named. |
+
+`setup-skills` writes a `## Workflow` section in each repo's `AGENTS.md` saying when to use each one.
 
 ## Setup (one command per repo)
 
@@ -24,13 +39,13 @@ From the repo root (Node.js 22.20+):
 npx skills add nopitown/workflow --skill '*' -a codex -a claude-code -a grok -y
 ```
 
-Then ask your agent to **run the `setup-skills` skill**. It scans the repo, writes the managed `## Verify` and `## Proof` sections in `AGENTS.md`, creates `CLAUDE.md` if missing, and ends with a gaps report.
+Then ask your agent to **run the `setup-skills` skill**. It scans the repo, writes the managed `## Workflow`, `## Verify` and `## Proof` sections in `AGENTS.md`, installs the upstream skills, creates `CLAUDE.md` if missing, and ends with a gaps report.
 
 Commit `.agents/skills/`, `.claude/skills/`, `.grok/skills/`, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`.
 
 ## Update
 
-Ask the agent to run `setup-skills` again. It reruns `npx skills add ...` (picks up new skills) and `npx skills update -p -y` (moves the pin in `skills-lock.json` to the latest commit), then refreshes the managed `AGENTS.md` sections without touching the rest of the file.
+Ask the agent to run `setup-skills` again. It reruns both `npx skills add ...` commands (picks up new skills) and `npx skills update -p -y` (moves the pin in `skills-lock.json` to the latest commit), then refreshes the managed `AGENTS.md` sections without touching the rest of the file.
 
 ## Where things go
 
@@ -46,7 +61,9 @@ Where symlinks do not work (e.g. some Windows setups), add `--copy`.
 
 **Verified** (by running the command above against a local checkout of this repo, `skills@1.10.1`): the three directories are created, Claude and Grok get relative symlinks into `.agents/skills`, and `skills-lock.json` records each skill with a content hash. For a GitHub source the CLI docs say the lock also records the `commit`.
 
-**Assumed, not verified here**: that Grok Build loads project skills from `.grok/skills/` (taken from the `skills` CLI agent table, not from Grok's own docs), and that a GitHub install pins and updates the commit as the CLI docs describe (only a local-path install was run).
+Also verified (2026-12-11, `mattpocock/skills` at `26fa27a`): installing upstream skills by name works even though they live in nested folders (`skills/engineering/...`, `skills/productivity/...`), and the lock records `source: mattpocock/skills`, the `commit`, and each `skillPath`.
+
+**Assumed, not verified here**: that Grok Build loads project skills from `.grok/skills/` (taken from the `skills` CLI agent table, not from Grok's own docs), that `npx skills update -p -y` moves the pinned commit forward (CLI docs), and that Grok honours `disable-model-invocation` (Claude does; Codex uses the skills' `agents/openai.yaml`, which sets `allow_implicit_invocation: false`).
 
 ## Layout
 
