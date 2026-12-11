@@ -53,12 +53,12 @@
       "sourceType": "github"
     },
     "setup-skills": {
-      "computedHash": "75dd7abbc0bddffcfbedd04f7ff24aedfb0c2330dcd45d385847af9e6e45cc69",
+      "computedHash": "6a92088215d9ff287798a7bccd4234698d90e6bf6354df05aa4b6fc977a249aa",
       "source": ".",
       "sourceType": "local"
     },
     "ship-pr": {
-      "computedHash": "36bdcb56e20638f82bcdd15af333c41c49e53df8e65b590acce6a068978bff39",
+      "computedHash": "defccb6bda8e696dd7646f7bbbcfa50a8a1bf62028087064e5c2383c5adb3b3b",
       "source": ".",
       "sourceType": "local"
     },

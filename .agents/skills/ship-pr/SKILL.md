@@ -52,23 +52,21 @@ Commit messages use Conventional Commits (`type(scope): summary`, e.g. `feat(car
 
 Small, focused commits with clear messages. Never commit proof files, secrets or `.env` files unless the repo says to.
 
-## 6. Upload proof so it renders on GitHub
+## 6. Open the PR
 
-Use the method `## Proof` names. If none is named, default to a proof branch, which is a push, so it needs the same permission as pushing the PR branch:
+For schema changes or medium-to-complex process changes, embed a fenced `mermaid` block under the PR summary, even for backend-only changes. Use the names from the diff and show what changed.
+
+- For a schema change, diagram the affected structure, including changed fields and relationships. Use `erDiagram` for relational schemas.
+- For a process with branching decisions, retries, state transitions, or handoffs between components, use a flowchart, state diagram, or sequence diagram to show the affected paths.
+- When both apply, cover both the schema and the process.
+
+Push the branch if allowed. Follow the repo's PR template and any upload method specified in `## Proof`. By default, reference each reviewed capture by its local path in the PR body and pass that same path to `gh pr create` with one `--attach` flag per file. GitHub CLI replaces those references with uploaded URLs.
 
 ```sh
-# one-time per repo: an orphan branch that only holds proof assets
-git worktree add --orphan -b proof-assets ../_proof-assets   # git >= 2.42; else create the orphan branch manually
-# per PR: copy files into a folder named after the branch, commit, push
-mkdir -p ../_proof-assets/<branch> && cp proof/* ../_proof-assets/<branch>/
-git -C ../_proof-assets add . && git -C ../_proof-assets commit -m "proof: <branch>" && git -C ../_proof-assets push -u origin proof-assets
+gh pr create --title "Update the empty cart" --body-file pr.md --attach mobile.png --attach desktop.png --attach menu.mp4
 ```
 
-Embed with `https://github.com/<owner>/<repo>/blob/proof-assets/<branch>/<file>?raw=true`; these render for anyone who can see the repo, private repos included. GitHub only plays inline video from its own uploads, so link `.mp4` files, or convert short clips to GIF (`ffmpeg -i in.mp4 -vf "fps=10,scale=720:-1" out.gif`) to show them inline. If upload is not possible, open the PR anyway, attach nothing, and list the local file paths under "Not verified / needs manual upload".
-
-## 7. Open the PR
-
-Push the branch (if allowed) and open it with `gh pr create`. Use the repo's PR template if it has one, and make sure the body includes:
+If uploads are unavailable, open the PR and list the pending captures under `## Not verified`. Use `--attach` only for media files. Mermaid renders directly from the PR body.
 
 ```markdown
 ## Summary
@@ -77,9 +75,12 @@ Push the branch (if allowed) and open it with `gh pr create`. Use the repo's PR 
 ## Proof
 | Viewport | State | Capture |
 |---|---|---|
-| Mobile 390px | <e.g. empty cart> | ![mobile empty cart](<url>) |
-| Desktop 1440px | <e.g. empty cart> | ![desktop empty cart](<url>) |
-| Desktop 1440px | <interaction, e.g. open menu> | [video](<url>) |
+| Mobile 390px | <e.g. empty cart> | ![mobile empty cart](mobile.png) |
+| Desktop 1440px | <e.g. empty cart> | ![desktop empty cart](desktop.png) |
+
+Desktop menu interaction
+
+![](menu.mp4)
 
 ## Checks
 - `<command>`: pass (<n> tests)
@@ -89,6 +90,6 @@ Push the branch (if allowed) and open it with `gh pr create`. Use the repo's PR 
 - <what was not checked and why, or "nothing">
 ```
 
-## 8. Report
+## 7. Report
 
 Give the PR URL, the checks and results, and what was not verified. Do not merge, approve, or enable auto-merge unless asked.

@@ -132,7 +132,7 @@ Run all before claiming done:
 - Screenshots: `<cmd or Playwright snippet>` at 390px (mobile) and 1440px (desktop)<, plus extra viewports>
 - Video for interactions: Playwright `recordVideo` (`<cmd>`), or `<repo script>`
 - Output dir: `proof/` (gitignored)
-- Upload for PRs: `proof-assets` branch (see ship-pr), or `<repo-specific method>`
+- Attach captures directly to the PR unless the repo specifies another upload method.
 <!-- workflow:proof:end -->
 ```
 
