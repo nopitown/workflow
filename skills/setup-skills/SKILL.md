@@ -38,6 +38,7 @@ If anything is missing (CLI failed, no Node, symlinks unsupported e.g. on Window
 
 Find facts; do not guess. Record the exact command for each item, or "none".
 
+- **Node version** (JS/TS repos): `.nvmrc`, `.node-version`, `.tool-versions`, `engines.node`, and the version CI uses.
 - **Package manager**: lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lockb`, `package-lock.json`) or equivalent (`Cargo.toml`, `pyproject.toml`, `go.mod`, `Makefile`, `justfile`).
 - **Scripts**: `package.json` `scripts` (every workspace in a monorepo) or the equivalent task runner.
 - **Tests**: runner (Vitest, Jest, Playwright, pytest, cargo test, ...), the command, and the test count. Get the count by running the suite (or the runner's list mode, e.g. `vitest list`, `jest --listTests`, `pytest --collect-only -q`); report it.
@@ -60,7 +61,7 @@ Playwright is the only browser tool for web testing. Do this step when the repo 
 
 **Ask first**: list what would be added (dependency, config, scripts, ignores) and apply only on yes; otherwise report it as a gap. Reuse what exists; never add a second script or config that does the same job. Tell the user what you added.
 
-1. **Dependency**: `@playwright/test@latest` (and `@axe-core/playwright@latest`) in `devDependencies`, installed with the repo's package manager (`npm i -D`, `pnpm add -D`, `yarn add -D`, `bun add -d`). If only the `playwright` library is present, add `@playwright/test` at the same version. Local install means runs use `node_modules`, with no download per run.
+1. **Dependency**: `@playwright/test@latest` (and `@axe-core/playwright@latest`), or the version Eli Manrique prefers (ask together with the rest of this step), in `devDependencies`, installed with the repo's package manager (`npm i -D`, `pnpm add -D`, `yarn add -D`, `bun add -d`). If only the `playwright` library is present, add `@playwright/test` at the same version. Local install means runs use `node_modules`, with no download per run.
 2. **Browser**: Chromium only. Keep an existing install script (e.g. `playwright:install`) or add `"playwright:install": "playwright install chromium"`. CI uses `playwright install --with-deps chromium`; never `--with-deps` locally.
 3. **Config**: read the installed Playwright config docs, then make `playwright.config.*` (extend the existing one) meet the requirements in `new-project`'s frontend layer: Chromium only; projects `mobile` (390×844, touch) and `desktop` (1440×900), plus any viewport the repo requires; `fullyParallel`; trace, screenshot and video kept on failure; `webServer` on the app's dev command and port with `reuseExistingServer: true`. Keep an existing test dir. Page specs run an `@axe-core/playwright` scan (fail on serious/critical).
 4. **Scripts**: `"test:e2e": "playwright test"` (all specs, both viewports). One spec: `npm run test:e2e -- e2e/<page>.spec.ts` (pnpm/yarn/bun: `<pm> test:e2e e2e/<page>.spec.ts`); add `--project=mobile` or `--project=desktop` for one viewport.
@@ -144,6 +145,7 @@ End with a report to the user:
   - no type check / lint / build
   - JS/TS repo whose git hooks do not run Prettier and ESLint on staged files, type-check before push, and commitlint on commit-msg (name which are missing, and whether hooks are installed in `.git/hooks`)
   - commit history or CI not enforcing Conventional Commits
+  - JS/TS repo without a root `.nvmrc`, or with one that disagrees with `engines.node` or the CI Node version
   - `.gitignore` missing entries (`.env*` with `!.env.example`, `.turbo/`, `coverage/`, build outputs, `playwright-report/`, `test-results/`, `storybook-static/`, `proof/`), tracked files that should be ignored (`git ls-files -ci --exclude-standard`), `git status` not clean after build/tests, no `.env.example` or env vars read in code but missing from it
   - TypeScript without `@/` path aliases, or with `../../` imports (count them) and no lint rule against them
   - UI code without `eslint-plugin-jsx-a11y`, or page specs without an axe scan
@@ -159,9 +161,10 @@ End with a report to the user:
 
 ## 7. Offer Eli Manrique's standard setup
 
-Eli Manrique's standard setup is described as commands and requirements in the `new-project` skill (`SKILL.md` layers and `stacks/*.md`), not as files. For each gap it covers, offer the fix (what would change, which commands run), apply only what Eli Manrique accepts, read the tool's current docs before configuring, and install at `@latest`:
+Eli Manrique's standard setup is described as commands and requirements in the `new-project` skill (`SKILL.md` layers and `stacks/*.md`), not as files. For each gap it covers, offer the fix (what would change, which commands run), apply only what Eli Manrique accepts, and read the tool's current docs before configuring. Before installing anything, ask whether there is a version preference; recommend `@latest` unless the repo already pins a major the new tool must match (e.g. ESLint, TypeScript, Node), and use what is answered:
 
 - **Git hooks (JS/TS repos, lefthook)**: pre-commit Prettier `--write` and ESLint `--fix` on staged files with `stage_fixed: true`; commit-msg commitlint; pre-push type-check (`tsc --noEmit` or `turbo run check-types`) and tests; `prepare: lefthook install`. If the repo already uses husky, offer to add the missing checks there instead of switching.
+- **`.nvmrc`** (every JS/TS repo): at the root with the Node major the repo already uses (from `engines.node`, CI or another version file), or the current LTS if nothing says; align `engines.node` and CI (`node-version-file: .nvmrc`).
 - **Commitlint** with `@commitlint/config-conventional`.
 - **Lint**: ESLint with typescript-eslint, a rule blocking `../../` imports, and `eslint-plugin-jsx-a11y` for UI code (`recommended` first in an existing repo so the first run is fixable, then `strict` once clean). TSLint is deprecated: replace it, never add it.
 - **Aliases**: `@/` → `src/` in tsconfig and in every tool that resolves imports.
