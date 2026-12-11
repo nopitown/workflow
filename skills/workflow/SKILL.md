@@ -1,0 +1,81 @@
+---
+name: workflow
+description: Default flow for any request to change, fix, build, add, refactor, explore or design something in this project, including plain natural-language requests in English or Spanish with no skill named ("fix the header", "add a filter", "change this page", "arregla el menú", "agrega un botón", "cambia el diseño", "haz que..."). Also use when explaining a plan or how something works, or recording an agreed decision. Routes the work through clarify, plan, build, ship and record, using the repo's AGENTS.md for commands.
+---
+
+# Workflow
+
+Entry point for work in a project. Read the repo's `AGENTS.md` first: its `## Workflow`, `## Verify` and `## Proof` sections hold this repo's commands and rules. **Never hardcode or guess commands; use the ones in `AGENTS.md`.** If those sections are missing, say so and suggest the `setup-skills` skill.
+
+Use only the steps the request needs. If a named skill is not installed, do that step directly following its intent.
+
+```mermaid
+flowchart LR
+  R[Request] --> C{Clear and small?}
+  C -- yes --> B[Build: verify]
+  C -- unclear or large --> G[grilling / grill-me]
+  C -- unsure look or feel --> P[prototype: 3+ options, tabs]
+  G --> PL[Plan]
+  P --> PL
+  PL -- module structure changes --> CD[codebase-design]
+  PL --> B
+  CD --> B
+  B -- "send PR" --> S[ship-pr]
+  B --> D{Decision agreed?}
+  S --> D
+  D -- yes --> DM[domain-modeling: ADR, GLOSSARY.md]
+```
+
+## 1. Clarify
+
+Read the relevant code and docs first. Know the problem, whether the change solves it, and how it will be verified.
+
+- **Small and clear**: go straight to Build. Do not interview.
+- **Unclear or large** (several valid designs, cross-cutting, risky, vague goal): use the `grilling` skill to settle decisions before building. Ask only what the repo cannot answer, give a recommended answer for each question. (`grill-me` is the same interview but runs only when the owner names it, e.g. `/grill-me`.)
+- **Unsure how a UI or logic should look or feel**: use the `prototype` skill, with the overrides below. An exploration-only request ends with the comparison and the chosen option.
+
+### Prototype overrides (owner preference; these win over the prototype skill)
+
+- Always build **at least 3 options**.
+- Put all options in **one page with tabs** to switch between them. Not separate pages or routes, not one after another on a long page.
+- Label each tab with a short name and one line on its trade-off. Use the project's existing components and tokens where possible.
+- Keep it throwaway and out of production, as the prototype skill says.
+
+## 2. Plan
+
+- If the change alters module structure (new modules, moved responsibilities, new seams or interfaces), use the `codebase-design` skill to shape it.
+- For anything beyond a small change, state the plan briefly **with a diagram** (see Diagrams) before building.
+
+## 3. Build
+
+Follow the `verify` skill:
+
+- Behavior change: failing test first, then the code.
+- Visual change: screenshots at 390px and 1440px (plus any viewports in `AGENTS.md`), looked at before reporting.
+- Run every `## Verify` command from `AGENTS.md` before saying done; report what was not verified.
+
+Follow the request's authorization for commits, pushes and other external actions.
+
+## 4. Ship
+
+When the owner says "send PR", "code review and send PR", "ship it", "manda el PR" or similar, use the `ship-pr` skill.
+
+## 5. Record
+
+When a decision is agreed (architecture trade-off, product rule, domain term), use the `domain-modeling` skill: ADR in the decisions folder named in `AGENTS.md` (default `docs/adr/`), terms in `GLOSSARY.md`. Include a diagram in the ADR when it describes a flow or structure. If the rationale is unclear, ask before writing it as agreed.
+
+## Outside the flow
+
+Only when the owner asks:
+
+- `improve-codebase-architecture`: architecture review (runs only when named).
+- `setup-skills`: install/update skills and refresh `AGENTS.md`.
+
+## Diagrams (owner preference)
+
+The owner is very visual and learns best from diagrams of workflows. Whenever you explain a plan, an architecture, a flow, or how something works:
+
+- Include a diagram: a `mermaid` block in markdown, PRs and ADRs (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram` as fits).
+- In chat, show an inline visual when the agent supports it; otherwise a mermaid block.
+- Keep it small: the changed or explained path only, using real names from the code.
+- PR descriptions include a small diagram of the changed flow when the change involves a flow.
