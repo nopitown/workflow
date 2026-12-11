@@ -30,6 +30,10 @@ Apply to every UI change. Repo specifics (token files, typography variant names,
 - Content images (CMS, Markdown) go through the framework's image optimizer with real dimensions, `loading="lazy"` and `decoding="async"`, and behave the same in development and production.
 - Every image reserves its space (width and height, or aspect ratio) so the layout does not shift.
 
+## Comments
+
+- The `workflow` skill's comments rule applies to UI code too: no comments that restate JSX or class names, no commented-out markup, and an `eslint-disable` for a jsx-a11y rule is not a fix (see Accessibility above).
+
 ## Imports
 
 - `@/` alias for anything inside the app, workspace package names (`@repo/ui`) across packages, never `../../`.

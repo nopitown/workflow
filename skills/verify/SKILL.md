@@ -109,6 +109,8 @@ Skip the map only for changes with no consumers (docs, a brand-new unused file);
 
 Run every command in `## Verify` (typecheck, lint, tests, build, full e2e suite as listed) before saying done. Read the output; do not infer success from a partial run or an exit code you did not see. Fix failures you caused. If a failure pre-exists on the base branch, confirm that (e.g. `git stash` and rerun, or check CI on main) and report it rather than hiding it.
 
+Never make a check pass by silencing it: no `@ts-ignore`, no `eslint-disable` without a `-- reason` that names the real constraint, no skipped test. Comments you add or touch follow the `workflow` skill's comments rule (ADR 0011).
+
 ## 6. Report
 
 End with a short verification report:

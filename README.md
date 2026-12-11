@@ -102,7 +102,7 @@ It asks what you are building (one question at a time), recommends a stack (Next
 
 - a Turborepo monorepo (`apps/*`, `packages/*`) with npm workspaces, even for one app, and a root `.nvmrc` (every JS/TS project has one; CI reads it);
 - lefthook (Prettier + ESLint on staged files, commitlint on commit-msg, type-check and tests on pre-push), Conventional Commits enforced locally and in CI;
-- shared packages: `packages/typescript-config` (base, react, nextjs, node) and `packages/eslint-config` (base, react, next, node: typescript-eslint, jsx-a11y strict, no `../../` imports, Prettier compat), extended by every app and package;
+- shared packages: `packages/typescript-config` (base, react, nextjs, node) and `packages/eslint-config` (base, react, next, node: typescript-eslint, jsx-a11y strict, no `../../` imports, no bare `@ts-ignore`, no `eslint-disable` without a reason or unused, no commented-out code, Prettier compat), extended by every app and package;
 - when there is a UI, from day one: `packages/ui` (foundation components as atoms/molecules/organisms on `@ui-sdk/react`, each with a Vitest spec and a story, imported per component as `@repo/ui/atoms/button`), `packages/tailwind-config` (CSS-first Tailwind v4: ui-sdk layers, `@theme` tokens, `@source` for the ui package) and a standalone `apps/storybook` that collects the ui stories;
 - per app: `@/` aliases, domain folders (domain components only), Vitest (or pytest), and for UI apps Tailwind v4 through the shared stylesheet, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), an `asset:add` script;
 - CI running format, lint, types, tests, build and e2e;
@@ -163,6 +163,7 @@ Eli Manrique's preferences it carries (also written into each repo's `AGENTS.md`
 - **Frontend**: [FRONTEND.md](skills/workflow/FRONTEND.md): ui-sdk first, atomic foundation UI in `packages/ui`, typography variants, no `useEffect`, server components with client islands, accessibility, image rules.
 - **Regression impact**: before shipping, map changed symbols to usages, pages and tests (diagram + table) and run those specs.
 - **Versions**: ask before choosing Node or framework versions; default to latest and Node LTS. Every JS/TS repo has an `.nvmrc`.
+- **Comments**: only the non-obvious why; no restating the code, commented-out code, dividers or ticketless `TODO`s; `ship-pr` removes the ones that fail and reports the count; lint blocks the mechanical cases ([ADR 0011](docs/adr/0011-moderate-comments-rule.md)).
 - **Commits**: Conventional Commits; hooks are never bypassed: fix the failure and retry.
 - **Diagrams**: plans, architecture and flows come with a mermaid diagram.
 

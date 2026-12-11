@@ -22,6 +22,7 @@ Review as a strict reviewer, not the author. Look for:
 - Security: secrets, injection, unsafe input handling, auth checks.
 - Leftovers: debug logs, commented-out code, TODOs you added, unrelated changes, generated files that should not be committed.
 - Repo conventions from `AGENTS.md`.
+- **Comments** (the `workflow` skill's comments rule, ADR 0011): every comment the diff adds, and every existing comment next to changed lines that the change made stale. Remove the ones that restate the code, are commented-out code or dividers, are a `TODO` without a ticket, or explain a workaround whose cause you can fix. Keep the non-obvious why. For a "do not change / ask X first" comment, offer to encode it in a type, test or lint rule instead (ask first). Report the count: "Comments: <n> removed, <m> kept", in the final report and the PR summary.
 
 Fix what you find. Note anything you deliberately leave for the PR description.
 
