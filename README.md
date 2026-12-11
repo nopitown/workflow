@@ -32,8 +32,10 @@ flowchart TB
 Install `new-project` once per machine (global), then ask the agent for a new project in an empty folder:
 
 ```sh
-npx skills add nopitown/workflow --skill new-project -g -a codex -a claude-code -a grok -y
+npx skills add nopitown/workflow --skill new-project -g -a codex -a claude-code -y
 ```
+
+Globally it keeps the per-skill link in `~/.claude/skills/` (that folder usually holds other skills, so it is not replaced by a symlink); Grok reads `~/.agents/` and `~/.claude/` itself.
 
 It asks what you are building (one question at a time), recommends a stack (Next.js, TanStack Start, NestJS, Python uv + FastAPI), asks whether you prefer specific Node or framework versions (default: latest, Node LTS), shows the layout as a diagram, and only scaffolds after you confirm. It produces:
 
@@ -52,12 +54,13 @@ It asks what you are building (one question at a time), recommends a stack (Next
 From the repo root (Node.js 22.20+):
 
 ```sh
-npx skills add nopitown/workflow --skill '*' -a codex -a claude-code -a grok -y
+npx skills add nopitown/workflow --skill '*' -a codex -y
+mkdir -p .claude && ln -s ../.agents/skills .claude/skills
 ```
 
 Then ask the agent to **run `setup-skills`**. It installs the upstream skills, scans the repo, writes the managed `## Workflow`, `## Verify` and `## Proof` sections in `AGENTS.md`, creates `CLAUDE.md`, and ends with a gaps report (missing tests, specs, hooks, aliases, a11y checks, CI steps). It **changes nothing else without asking**: missing setup (hooks, commitlint, Playwright, CI, ...) is offered as commands and applied only on yes.
 
-Commit `.agents/skills/`, `.claude/skills/`, `.grok/skills/`, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`.
+Commit `.agents/skills/`, the `.claude/skills` symlink, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`. In repos set up with the older layout (per-skill links in `.claude/skills/`, a `.grok/skills/` folder), `setup-skills` moves any real skills into `.agents/skills/` (asking on name clashes), replaces `.claude/skills/` with the symlink and removes `.grok/skills/`.
 
 ## Update
 
@@ -124,19 +127,27 @@ Eli Manrique's preferences it carries (also written into each repo's `AGENTS.md`
 
 ## Where skills are installed
 
-By the [`skills` CLI](https://github.com/vercel-labs/skills) (checked against v1.10.1):
+One real folder per repo, `.agents/skills/`, installed by the [`skills` CLI](https://github.com/vercel-labs/skills) with `-a codex` (checked against v1.10.1), and one committed directory symlink for Claude Code:
 
-| Agent | Directory | How |
+| Agent | Reads | How |
 |---|---|---|
 | Codex (and other `.agents` readers: Cursor, Gemini CLI, Copilot, OpenCode, ...) | `.agents/skills/<name>/` | real files (canonical copy) |
-| Claude Code | `.claude/skills/<name>/` | symlink → `.agents/skills/<name>` |
-| Grok Build | `.grok/skills/<name>/` | symlink → `.agents/skills/<name>` |
+| Grok Build | `.agents/skills/` directly (also `.claude/`, `.cursor/`, `.grok/`) | no link needed |
+| Claude Code | `.claude/skills/` only | `.claude/skills` → `../.agents/skills` (one directory symlink, so skills added later show up too) |
 
-Where symlinks do not work (e.g. some Windows setups), add `--copy`.
+```mermaid
+flowchart LR
+  CLI["npx skills add ... -a codex"] --> A[".agents/skills/ (real files)"]
+  L[".claude/skills (symlink)"] --> A
+  Codex & Grok --> A
+  Claude[Claude Code] --> L
+```
 
-**Verified**: project installs create the three directories with relative symlinks and record each skill with a content hash in `skills-lock.json` (local checkout, `skills@1.10.1`); upstream skills install by name from nested folders and the lock records `source`, `commit` and `skillPath` (`mattpocock/skills` at `26fa27a`, 2026-12-11). The `new-project` generator commands and requirements were run end to end in a scratch monorepo on 2026-12-11 (TanStack Start, Next.js, NestJS, Python apps).
+**Windows**: symlinks need Developer Mode (or admin) and `git config core.symlinks true` before cloning; without them git checks the link out as a text file and Claude Code sees no skills. If symlinks cannot be enabled, install with `-a claude-code` instead (per-skill links, or add `--copy` for real copies).
 
-**Assumed, not verified**: that Grok Build loads project skills from `.grok/skills/` (from the CLI's agent table), the global install paths used by `-g`, that `npx skills update -p -y` moves the pin forward (CLI docs), and that Grok honours `disable-model-invocation`.
+**Verified**: `-a codex` installs real folders only in `.agents/skills/` and records each skill with a content hash in `skills-lock.json` (local checkout, 2026-12-11); Claude Code 2.1.339 lists a skill that exists only in `.agents/skills/` through the committed `.claude/skills` symlink (git mode `120000`), and Grok's own docs list `.agents/` as a skill root (2026-12-11); upstream skills install by name from nested folders and the lock records `source`, `commit` and `skillPath` (`mattpocock/skills` at `26fa27a`, 2026-12-11). The `new-project` generator commands and requirements were run end to end in a scratch monorepo on 2026-12-11 (TanStack Start, Next.js, NestJS, Python apps).
+
+**Assumed, not verified**: a live Grok session listing the skills from `.agents/skills/`, the global install paths used by `-g`, that `npx skills update -p -y` moves the pin forward (CLI docs), and that Grok honours `disable-model-invocation`.
 
 ## Layout
 
