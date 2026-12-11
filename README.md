@@ -1,16 +1,67 @@
 # workflow
 
-Shared agent skills for Claude Code, Codex and Grok. One set of `SKILL.md` files, the same in every repo.
+The owner's **project starter and agent workflow** for Claude Code, Codex and Grok. It does two things:
 
-## Principle
+1. **Starts projects**: `new-project` scaffolds a repo with the official generators and configures it to the owner's standards (Turborepo, lefthook + commitlint, ESLint/Prettier, Vitest, Playwright + axe, Storybook, Tailwind v4 + `@ui-sdk/react`, CI).
+2. **Runs the work**: `workflow` and the skills around it decide how every change is clarified, built, tested, proven, shipped and recorded.
 
-- **Skills are generic.** They describe *how* to work (test first, capture proof, ship a PR) and are identical across repos. Do not edit an installed skill to fit one project.
-- **Repo facts live in that repo's `AGENTS.md`.** Exact verify commands, how to start the app, how to take screenshots, viewports, upload method, push/approval rules. Skills read them from there.
-- `CLAUDE.md` contains `@AGENTS.md`, so Claude reads the same file Codex and Grok read.
+## Principles
 
-## Entry point: `workflow`
+- **Generic skills, repo facts in `AGENTS.md`.** Skills are identical in every repo. Commands, ports, viewports, token files and rules specific to one repo live in its `AGENTS.md` (`CLAUDE.md` contains `@AGENTS.md`).
+- **Commands and requirements, not template files.** Config files go stale. Skills run official generators at `@latest`, read each tool's current docs, configure to stated requirements, and end with a verification checklist, so outdated steps fail loudly.
+- **Proof over claims.** Nothing is "done" without the repo's Verify commands, tests (failing first), Playwright e2e at 390 and 1440 px, and screenshots from the same run.
 
-Just ask for the change, in English or Spanish ("fix the header", "agrega un filtro"). The [`workflow`](skills/workflow/SKILL.md) skill triggers on plain change/fix/build requests and routes the work through the other skills, reading every command from the repo's `AGENTS.md`:
+## Two entry points
+
+```mermaid
+flowchart TB
+  subgraph NEW[New project]
+    N1[new-project: ask what + stack, confirm layout] --> N2[official generators at latest]
+    N2 --> N3[configure to requirements: base, stack, frontend]
+    N3 --> SS
+  end
+  subgraph EXIST[Existing repo]
+    E1["npx skills add nopitown/workflow ..."] --> SS
+  end
+  SS[setup-skills: install skills, write AGENTS.md, gaps report, offer missing setup] --> V[verification checklist]
+  V --> W[Daily work: workflow skill]
+```
+
+### New project
+
+Install `new-project` once per machine (global), then ask the agent for a new project in an empty folder:
+
+```sh
+npx skills add nopitown/workflow --skill new-project -g -a codex -a claude-code -a grok -y
+```
+
+It asks what you are building (one question at a time), recommends a stack (Next.js, TanStack Start, NestJS, Python uv + FastAPI), shows the layout as a diagram, and only scaffolds after you confirm. It produces:
+
+- a Turborepo monorepo (`apps/*`, `packages/*`) with npm workspaces, even for one app;
+- lefthook (Prettier + ESLint on staged files, commitlint on commit-msg, type-check and tests on pre-push), Conventional Commits enforced locally and in CI;
+- per app: `@/` aliases, domain folders, Vitest (or pytest), and for UI apps Tailwind v4, `@ui-sdk/react`, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), jsx-a11y strict, Storybook, an `asset:add` script;
+- CI running format, lint, types, tests, build and e2e;
+- `setup-skills` already run, and a first commit that passed every hook.
+
+### Existing repo
+
+From the repo root (Node.js 22.20+):
+
+```sh
+npx skills add nopitown/workflow --skill '*' -a codex -a claude-code -a grok -y
+```
+
+Then ask the agent to **run `setup-skills`**. It installs the upstream skills, scans the repo, writes the managed `## Workflow`, `## Verify` and `## Proof` sections in `AGENTS.md`, creates `CLAUDE.md`, and ends with a gaps report (missing tests, specs, hooks, aliases, a11y checks, CI steps). It **changes nothing else without asking**: missing setup (hooks, commitlint, Playwright, CI, ...) is offered as commands and applied only on yes.
+
+Commit `.agents/skills/`, `.claude/skills/`, `.grok/skills/`, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`.
+
+## Update
+
+Ask the agent to run `setup-skills` again in the repo. It reruns both `npx skills add ...` commands (new skills) and `npx skills update -p -y` (moves the pin in `skills-lock.json`), then refreshes the managed `AGENTS.md` sections without touching the rest of the file. For the global `new-project`: `npx skills update -g -y`.
+
+## Daily work: `workflow`
+
+Just ask for the change, in English or Spanish ("fix the header", "agrega un filtro"). The `workflow` skill routes it, reading every command from `AGENTS.md`:
 
 ```mermaid
 flowchart LR
@@ -30,60 +81,45 @@ flowchart LR
   D -- yes --> DM[domain-modeling: ADR, GLOSSARY.md]
 ```
 
-`improve-codebase-architecture` and `setup-skills` stay outside the flow and run only on request.
+`improve-codebase-architecture`, `setup-skills` and `new-project` stay outside the flow and run on request. Image and asset requests go to `add-asset`.
 
-It also carries the owner's preferences (repeated in each repo's `AGENTS.md` `## Workflow` section):
+Owner preferences it carries (also written into each repo's `AGENTS.md`):
 
-- **Prototypes**: always at least 3 options, in one page with tabs to switch between them. This overrides the upstream `prototype` skill, which is not edited.
-- **Web testing**: Playwright only, installed locally by `setup-skills` (Chromium, mobile 390 + desktop 1440 projects). Every page added or changed gets an e2e spec, proof screenshots come from those specs, and the full suite runs before a PR.
-- **Regression impact**: before shipping, map each changed symbol to its usages, pages and covering tests (mermaid diagram + table) and run those specs too.
-- **Diagrams**: plans, architecture, flows and explanations come with a diagram (mermaid in markdown, PRs and ADRs; inline visual in chat when supported).
-
-It replaces the per-repo `workflow` skill in v2.nopitown.com, which hardcoded that repo's commands.
+- **Prototypes**: at least 3 options in one page with tabs (overrides the upstream `prototype` skill, which is not edited).
+- **Code organization**: by domain; shared code only once two domains use it; no speculative abstractions; `@/` imports, never `../../`.
+- **Tests**: every backend file and every component has a spec; reusable components have stories; every page has a Playwright e2e spec with an axe scan; proof screenshots come from those specs; full suite before a PR.
+- **Frontend**: [FRONTEND.md](skills/workflow/FRONTEND.md): ui-sdk first, atomic foundation UI, typography variants, no `useEffect`, server components with client islands, accessibility, image rules.
+- **Regression impact**: before shipping, map changed symbols to usages, pages and tests (diagram + table) and run those specs.
+- **Commits**: Conventional Commits; hooks are never bypassed: fix the failure and retry.
+- **Diagrams**: plans, architecture and flows come with a mermaid diagram.
 
 ## Skills
 
 | Skill | Use it for |
 |---|---|
+| [`new-project`](skills/new-project/SKILL.md) | Create a project from scratch: ask, scaffold with official generators, configure by layer ([stacks](skills/new-project/stacks/)), verify. |
+| [`setup-skills`](skills/setup-skills/SKILL.md) | Adopt an existing repo (and last step of `new-project`): install/update skills, write `AGENTS.md` sections, gaps report, offer missing setup. |
 | [`workflow`](skills/workflow/SKILL.md) | Entry point for any change/fix/build request: clarify, plan, build, impact, ship, record. |
-| [`setup-skills`](skills/setup-skills/SKILL.md) | Install/update these skills in a repo, scan it, install the upstream skills below, write `## Workflow`, `## Verify` and `## Proof` in `AGENTS.md`, report gaps. |
-| [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first for behavior, screenshots at 390px and 1440px for visuals, run Verify commands, report what was not verified. |
-| [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review the diff, verify, fix, capture proof, open the PR with a `## Proof` section. |
+| [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first, spec per file/component/page, Playwright + axe at 390/1440, impact map, Verify commands, report what was not verified. |
+| [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review, verify, full e2e, proof, Conventional Commits, PR with Proof and Regression impact. |
+| [`add-asset`](skills/add-asset/SKILL.md) | Add an image or static asset at 2x its rendered size via one `asset:add` script. |
 
 ## Upstream skills (installed, not copied)
 
-`setup-skills` also installs these from [mattpocock/skills](https://github.com/mattpocock/skills). They are never copied into this repo, so `skills-lock.json` pins their commit and `setup-skills` updates them.
+`setup-skills` also installs these from [mattpocock/skills](https://github.com/mattpocock/skills), pinned in `skills-lock.json`:
 
 | Skill | Why |
 |---|---|
-| `grill-me` | Interview the owner before starting, for unclear or large requests or when asked. Runs only when named (`/grill-me`, "use grill-me"). |
-| `grilling` | The interview itself. Required by `grill-me` and `improve-codebase-architecture`, which call it. |
+| `grill-me` | Interview the owner before starting, for unclear or large requests or when asked. Runs only when named (`/grill-me`). |
+| `grilling` | The interview itself; `grill-me` and `improve-codebase-architecture` call it. |
 | `prototype` | Throwaway code to settle a UI or logic question before building. |
-| `domain-modeling` | Record agreed decisions: ADRs (`docs/adr/` by default) and `GLOSSARY.md`. `ship-pr` and `verify` point to it. |
-| `codebase-design` | Vocabulary and principles for deep modules when improving code. |
-| `improve-codebase-architecture` | Architecture review with a report of refactor candidates. Runs only when named. |
+| `domain-modeling` | Record agreed decisions: ADRs and `GLOSSARY.md`. |
+| `codebase-design` | Deep-module vocabulary for designing and improving code. |
+| `improve-codebase-architecture` | Architecture review with refactor candidates. Runs only when named. |
 
-`setup-skills` writes a `## Workflow` section in each repo's `AGENTS.md` saying when to use each one.
+## Where skills are installed
 
-## Setup (one command per repo)
-
-From the repo root (Node.js 22.20+):
-
-```sh
-npx skills add nopitown/workflow --skill '*' -a codex -a claude-code -a grok -y
-```
-
-Then ask your agent to **run the `setup-skills` skill**. It scans the repo, writes the managed `## Workflow`, `## Verify` and `## Proof` sections in `AGENTS.md`, installs the upstream skills, creates `CLAUDE.md` if missing, and ends with a gaps report.
-
-Commit `.agents/skills/`, `.claude/skills/`, `.grok/skills/`, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`.
-
-## Update
-
-Ask the agent to run `setup-skills` again. It reruns both `npx skills add ...` commands (picks up new skills) and `npx skills update -p -y` (moves the pin in `skills-lock.json` to the latest commit), then refreshes the managed `AGENTS.md` sections without touching the rest of the file.
-
-## Where things go
-
-Installed by the [`skills` CLI](https://github.com/vercel-labs/skills) (checked against v1.10.1):
+By the [`skills` CLI](https://github.com/vercel-labs/skills) (checked against v1.10.1):
 
 | Agent | Directory | How |
 |---|---|---|
@@ -93,16 +129,16 @@ Installed by the [`skills` CLI](https://github.com/vercel-labs/skills) (checked 
 
 Where symlinks do not work (e.g. some Windows setups), add `--copy`.
 
-**Verified** (by running the command above against a local checkout of this repo, `skills@1.10.1`): the three directories are created, Claude and Grok get relative symlinks into `.agents/skills`, and `skills-lock.json` records each skill with a content hash. For a GitHub source the CLI docs say the lock also records the `commit`.
+**Verified**: project installs create the three directories with relative symlinks and record each skill with a content hash in `skills-lock.json` (local checkout, `skills@1.10.1`); upstream skills install by name from nested folders and the lock records `source`, `commit` and `skillPath` (`mattpocock/skills` at `26fa27a`, 2026-12-11). The `new-project` generator commands and requirements were run end to end in a scratch monorepo on 2026-12-11 (TanStack Start, Next.js, NestJS, Python apps).
 
-Also verified (2026-12-11, `mattpocock/skills` at `26fa27a`): installing upstream skills by name works even though they live in nested folders (`skills/engineering/...`, `skills/productivity/...`), and the lock records `source: mattpocock/skills`, the `commit`, and each `skillPath`.
-
-**Assumed, not verified here**: that Grok Build loads project skills from `.grok/skills/` (taken from the `skills` CLI agent table, not from Grok's own docs), that `npx skills update -p -y` moves the pinned commit forward (CLI docs), and that Grok honours `disable-model-invocation` (Claude does; Codex uses the skills' `agents/openai.yaml`, which sets `allow_implicit_invocation: false`).
+**Assumed, not verified**: that Grok Build loads project skills from `.grok/skills/` (from the CLI's agent table), the global install paths used by `-g`, that `npx skills update -p -y` moves the pin forward (CLI docs), and that Grok honours `disable-model-invocation`.
 
 ## Layout
 
 ```
-skills/<name>/SKILL.md   # one folder per skill, frontmatter: name + description
+skills/<name>/SKILL.md      # one folder per skill, frontmatter: name + description
+skills/new-project/stacks/  # per-stack commands and requirements
+skills/workflow/FRONTEND.md # frontend rules used by workflow and verify
 ```
 
-Add a skill by creating a new folder with a `SKILL.md`; keep it generic and push repo-specific facts into `AGENTS.md` instructions instead.
+Add a skill by creating a folder with a `SKILL.md`; keep it generic, express setup as commands + requirements, and push repo-specific facts into `AGENTS.md`.
