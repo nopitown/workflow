@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Testing and verification policy for any code change. Use when implementing a feature, fixing a bug, changing UI, or before claiming work is done, fixed, passing or ready ("verify", "test this", "is it done?", "make sure it works"). Behavior change means a failing test first; visual change or page means a Playwright e2e spec at 390px and 1440px, with proof screenshots from the same run; always run the repo's AGENTS.md Verify commands and report what was not verified.
+description: Testing and verification policy for any code change. Use when implementing a feature, fixing a bug, changing UI, or before claiming work is done, fixed, passing or ready ("verify", "test this", "is it done?", "make sure it works"). Behavior change means a failing test first; visual change or page means a Playwright e2e spec at 390px and 1440px, with proof screenshots from the same run; map the regression impact of changed symbols to pages and tests and run the affected specs; always run the repo's AGENTS.md Verify commands and report what was not verified.
 ---
 
 # Verify
@@ -12,7 +12,8 @@ Repo facts (commands, viewports, screenshot scripts) live in the repo's `AGENTS.
 - **Behavior change** (logic, data, API, state, bug fix): go to 2.
 - **Visual change or web page added/changed/removed** (layout, styles, copy, components, routes): go to 3.
 - **Both**: do 2 and 3.
-- **No behavior or visual effect** (refactor, docs, config): run 4 only, and say why no new test was added.
+- **Every change**: then do 4 (regression impact) and 5 (Verify commands).
+- **No behavior or visual effect** (refactor, docs, config): still do 4 and 5, and say why no new test was added.
 
 ## 2. Behavior change: test first
 
@@ -66,17 +67,47 @@ If the repo has visual regression baselines, update them per its rules; never bl
 - While working: run only the affected specs (one-spec command, optionally one project).
 - Before shipping (`ship-pr`) or claiming done: run the full e2e suite once.
 
-## 4. Always: run the Verify commands
+## 4. Regression impact: what else the change touches
+
+For every changed component, function, hook, util, style token/variable, API route or shared type:
+
+1. **Find usages.** Search imports and references (`rg -n '\bSymbolName\b'`, the language server's "find references", `tsc`-aware tooling). Follow indirect paths: barrel re-exports (`index.ts`), wrapper components, components that render it through others, CSS/token references, API clients calling the route, types used in other packages of a monorepo.
+2. **Map usages to pages/routes.** Walk up from each usage to the routes that render or call it.
+3. **Map pages to tests.** Find the unit specs and Playwright e2e specs that exercise those usages and pages.
+4. **Gaps.** Any usage or page with no covering test.
+
+Write the **Impact map**: a mermaid diagram plus a short table.
+
+```mermaid
+flowchart LR
+  B[Button: changed] --> H[Header] --> P1["/ (home)"] --> T1[e2e/home.spec.ts]
+  B --> F[CheckoutForm] --> P2["/checkout"] --> G1[no e2e spec: gap]
+  B --> U[Button.test.tsx]
+```
+
+| Changed | Used in | Pages / routes | Tests covering | Gaps |
+|---|---|---|---|---|
+| `Button` | `Header`, `CheckoutForm` | `/`, `/checkout` | `Button.test.tsx`, `e2e/home.spec.ts` | `/checkout` has no e2e spec |
+
+Then test the impact, not just the change:
+
+- Run the affected unit specs and Playwright e2e specs in addition to the change's own tests.
+- Add or update specs for affected pages with no coverage (an e2e spec per page, as in 3). If adding one is out of scope, list it as untested in the report.
+
+Skip the map only for changes with no consumers (docs, a brand-new unused file); say so.
+
+## 5. Always: run the Verify commands
 
 Run every command in `## Verify` (typecheck, lint, tests, build, full e2e suite as listed) before saying done. Read the output; do not infer success from a partial run or an exit code you did not see. Fix failures you caused. If a failure pre-exists on the base branch, confirm that (e.g. `git stash` and rerun, or check CI on main) and report it rather than hiding it.
 
-## 5. Report
+## 6. Report
 
 End with a short verification report:
 
 - Commands run, each with pass/fail (and test counts when available).
 - Tests added, and that each was seen failing first.
 - E2E specs added, updated or deleted, and the full e2e result.
+- Impact map (diagram + table), the affected specs run, and any untested usage.
 - Screenshots/videos captured: viewport + state for each.
 - Decisions made along the way (e.g. a behavior chosen when the spec was silent): record lasting ones with the `domain-modeling` skill (ADR or `GLOSSARY.md`), list the rest here.
 - **Not verified**: anything you could not run or check, and why (missing env vars, no test setup, no browser, flaky external service). Never leave this out; write "nothing" if it is truly empty.
