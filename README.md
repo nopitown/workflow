@@ -23,8 +23,9 @@ flowchart LR
   PL -- module structure changes --> CD[codebase-design]
   PL --> B
   CD --> B
-  B -- "send PR" --> S[ship-pr]
-  B --> D{Decision agreed?}
+  B --> I[Impact map: usages, pages, tests]
+  I -- "send PR" --> S[ship-pr]
+  I --> D{Decision agreed?}
   S --> D
   D -- yes --> DM[domain-modeling: ADR, GLOSSARY.md]
 ```
@@ -34,6 +35,8 @@ flowchart LR
 It also carries the owner's preferences (repeated in each repo's `AGENTS.md` `## Workflow` section):
 
 - **Prototypes**: always at least 3 options, in one page with tabs to switch between them. This overrides the upstream `prototype` skill, which is not edited.
+- **Web testing**: Playwright only, installed locally by `setup-skills` (Chromium, mobile 390 + desktop 1440 projects). Every page added or changed gets an e2e spec, proof screenshots come from those specs, and the full suite runs before a PR.
+- **Regression impact**: before shipping, map each changed symbol to its usages, pages and covering tests (mermaid diagram + table) and run those specs too.
 - **Diagrams**: plans, architecture, flows and explanations come with a diagram (mermaid in markdown, PRs and ADRs; inline visual in chat when supported).
 
 It replaces the per-repo `workflow` skill in v2.nopitown.com, which hardcoded that repo's commands.
@@ -42,7 +45,7 @@ It replaces the per-repo `workflow` skill in v2.nopitown.com, which hardcoded th
 
 | Skill | Use it for |
 |---|---|
-| [`workflow`](skills/workflow/SKILL.md) | Entry point for any change/fix/build request: clarify, plan, build, ship, record. |
+| [`workflow`](skills/workflow/SKILL.md) | Entry point for any change/fix/build request: clarify, plan, build, impact, ship, record. |
 | [`setup-skills`](skills/setup-skills/SKILL.md) | Install/update these skills in a repo, scan it, install the upstream skills below, write `## Workflow`, `## Verify` and `## Proof` in `AGENTS.md`, report gaps. |
 | [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first for behavior, screenshots at 390px and 1440px for visuals, run Verify commands, report what was not verified. |
 | [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review the diff, verify, fix, capture proof, open the PR with a `## Proof` section. |

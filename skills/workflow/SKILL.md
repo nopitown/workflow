@@ -1,6 +1,6 @@
 ---
 name: workflow
-description: Default flow for any request to change, fix, build, add, refactor, explore or design something in this project, including plain natural-language requests in English or Spanish with no skill named ("fix the header", "add a filter", "change this page", "arregla el menú", "agrega un botón", "cambia el diseño", "haz que..."). Also use when explaining a plan or how something works, or recording an agreed decision. Routes the work through clarify, plan, build, ship and record, using the repo's AGENTS.md for commands.
+description: Default flow for any request to change, fix, build, add, refactor, explore or design something in this project, including plain natural-language requests in English or Spanish with no skill named ("fix the header", "add a filter", "change this page", "arregla el menú", "agrega un botón", "cambia el diseño", "haz que..."). Also use when explaining a plan or how something works, or recording an agreed decision. Routes the work through clarify, plan, build, impact, ship and record, using the repo's AGENTS.md for commands.
 ---
 
 # Workflow
@@ -20,8 +20,9 @@ flowchart LR
   PL -- module structure changes --> CD[codebase-design]
   PL --> B
   CD --> B
-  B -- "send PR" --> S[ship-pr]
-  B --> D{Decision agreed?}
+  B --> I[Impact map: usages, pages, tests]
+  I -- "send PR" --> S[ship-pr]
+  I --> D{Decision agreed?}
   S --> D
   D -- yes --> DM[domain-modeling: ADR, GLOSSARY.md]
 ```
@@ -58,11 +59,15 @@ Follow the `verify` skill:
 
 Follow the request's authorization for commits, pushes and other external actions.
 
-## 4. Ship
+## 4. Impact
+
+Before shipping or saying done, follow the `verify` skill's regression impact step: for each changed component, function, hook, util, style token, API route or shared type, find where it is used (including re-exports and components that render it through others), map that to pages/routes and to the unit and e2e specs that cover them, and show the **Impact map** (mermaid diagram + short table). Run those affected specs too, and add or update specs for affected pages with no coverage.
+
+## 5. Ship
 
 When the owner says "send PR", "code review and send PR", "ship it", "manda el PR" or similar, use the `ship-pr` skill.
 
-## 5. Record
+## 6. Record
 
 When a decision is agreed (architecture trade-off, product rule, domain term), use the `domain-modeling` skill: ADR in the decisions folder named in `AGENTS.md` (default `docs/adr/`), terms in `GLOSSARY.md`. Include a diagram in the ADR when it describes a flow or structure. If the rationale is unclear, ask before writing it as agreed.
 
