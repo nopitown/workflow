@@ -8,7 +8,7 @@ Eli Manrique's **project starter and agent workflow** for Claude Code, Codex and
 ## Principles
 
 - **Generic skills, repo facts in `AGENTS.md`.** Skills are identical in every repo. Commands, ports, viewports, token files and rules specific to one repo live in its `AGENTS.md` (`CLAUDE.md` contains `@AGENTS.md`).
-- **Commands and requirements, not template files.** Config files go stale. Skills run official generators at `@latest`, read each tool's current docs, configure to stated requirements, and end with a verification checklist, so outdated steps fail loudly.
+- **Commands and requirements, not template files.** Config files go stale. Skills run official generators at `@latest` (after asking whether you prefer a specific version), read each tool's current docs, configure to stated requirements, and end with a verification checklist, so outdated steps fail loudly.
 - **Proof over claims.** Nothing is "done" without the repo's Verify commands, tests (failing first), Playwright e2e at 390 and 1440 px, and screenshots from the same run.
 
 ## Two entry points
@@ -16,7 +16,7 @@ Eli Manrique's **project starter and agent workflow** for Claude Code, Codex and
 ```mermaid
 flowchart TB
   subgraph NEW[New project]
-    N1[new-project: ask what + stack, confirm layout] --> N2[official generators at latest]
+    N1[new-project: ask what + stack + versions, confirm layout] --> N2[official generators at agreed versions, latest by default]
     N2 --> N3[configure to requirements: base, stack, frontend]
     N3 --> SS
   end
@@ -35,9 +35,9 @@ Install `new-project` once per machine (global), then ask the agent for a new pr
 npx skills add nopitown/workflow --skill new-project -g -a codex -a claude-code -a grok -y
 ```
 
-It asks what you are building (one question at a time), recommends a stack (Next.js, TanStack Start, NestJS, Python uv + FastAPI), shows the layout as a diagram, and only scaffolds after you confirm. It produces:
+It asks what you are building (one question at a time), recommends a stack (Next.js, TanStack Start, NestJS, Python uv + FastAPI), asks whether you prefer specific Node or framework versions (default: latest, Node LTS), shows the layout as a diagram, and only scaffolds after you confirm. It produces:
 
-- a Turborepo monorepo (`apps/*`, `packages/*`) with npm workspaces, even for one app;
+- a Turborepo monorepo (`apps/*`, `packages/*`) with npm workspaces, even for one app, and a root `.nvmrc` (every JS/TS project has one; CI reads it);
 - lefthook (Prettier + ESLint on staged files, commitlint on commit-msg, type-check and tests on pre-push), Conventional Commits enforced locally and in CI;
 - per app: `@/` aliases, domain folders, Vitest (or pytest), and for UI apps Tailwind v4, `@ui-sdk/react`, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), jsx-a11y strict, Storybook, an `asset:add` script;
 - CI running format, lint, types, tests, build and e2e;
@@ -91,6 +91,7 @@ Eli Manrique's preferences it carries (also written into each repo's `AGENTS.md`
 - **Tests**: every backend file and every component has a spec; reusable components have stories; every page has a Playwright e2e spec with an axe scan; proof screenshots come from those specs; full suite before a PR.
 - **Frontend**: [FRONTEND.md](skills/workflow/FRONTEND.md): ui-sdk first, atomic foundation UI, typography variants, no `useEffect`, server components with client islands, accessibility, image rules.
 - **Regression impact**: before shipping, map changed symbols to usages, pages and tests (diagram + table) and run those specs.
+- **Versions**: ask before choosing Node or framework versions; default to latest and Node LTS. Every JS/TS repo has an `.nvmrc`.
 - **Commits**: Conventional Commits; hooks are never bypassed: fix the failure and retry.
 - **Diagrams**: plans, architecture and flows come with a mermaid diagram.
 
