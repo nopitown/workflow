@@ -1,104 +1,121 @@
 ---
 name: new-project
-description: Create a new project from scratch with the owner's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, then runs the official scaffolder (Turborepo, Next.js, TanStack Start, NestJS, uv + FastAPI), applies the versioned templates on top (hooks, commitlint, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, CI) and finishes with setup-skills and a verified first run.
+description: Create a new project from scratch with the owner's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, runs the official generators at their latest versions (create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to the owner's requirements (hooks, commitlint, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
 ---
 
 # New project
 
-This repo is the owner's project starter. A new project = **official scaffolder** for each app + **thin overlays** from `templates/` (next to this file) + `setup-skills`. Overlays change only what the owner's conventions need, so scaffolder improvements keep flowing in. When a scaffolder changes and an overlay step breaks, fix the overlay here (in `nopitown/workflow`), not just in the new project.
+A new project = **official generators at `@latest`** + **configuration to the requirements below** + **`setup-skills`**. This skill holds no config files on purpose: they go stale. Before configuring any tool, read its current docs (installed package docs in `node_modules/<pkg>/docs` or README, `--help`, or the official site), then make the result meet the requirements. The verification checklist at the end must pass, so outdated instructions fail loudly.
 
-## 1. Ask (one question at a time, options, recommended first)
+```mermaid
+flowchart TB
+  Q[Ask: what, stack, confirm layout] --> B
+  subgraph B[1. Base layer: repo root]
+    T[create-turbo] --> H[lefthook + commitlint] --> L[ESLint + typescript-eslint, Prettier] --> C[CI]
+  end
+  B --> S
+  subgraph S[2. Stack layer: per app]
+    N[Next.js] & TS[TanStack Start] & NE[NestJS] & PY[uv + FastAPI]
+  end
+  S --> F
+  subgraph F[3. Frontend layer: apps with UI]
+    TW[Tailwind v4 + ui-sdk] --> VT[Vitest + Testing Library] --> PW[Playwright + axe] --> SB[Storybook]
+  end
+  F --> SK[setup-skills] --> V[Verification checklist]
+```
 
-Never scaffold before the owner confirms the plan.
+## 0. Ask (one question at a time, options, recommended first)
 
-1. **What are you building?** Skip if the request already says. Options: marketing/content site · web app with backend · API only · data/AI service · internal tool.
-2. **Recommend a stack** for that type, one line of why, and ask for a preference:
+Never scaffold before the owner confirms.
+
+1. **What are you building?** (skip if the request says) marketing/content site · web app with backend · API only · data/AI service · internal tool.
+2. **Recommend a stack** with one line of why, and ask for a preference:
 
    | Building | Recommend | Why |
    |---|---|---|
-   | Content/marketing site | Next.js | SSG/ISR, server components, image pipeline |
-   | Web app with backend | TanStack Start (or Next.js + NestJS when the API is separate/shared) | full-stack typed routes and server functions in one app |
+   | Content/marketing site | Next.js | static/ISR pages, server components, image pipeline |
+   | Web app with backend | TanStack Start (or Next.js + NestJS when the API is separate or shared) | typed routes and server functions in one app |
    | API only | NestJS | modules/DI, typed, Vitest built in |
    | Data/AI service | Python (uv + FastAPI) | Python ecosystem, fast typed APIs |
    | Internal tool | TanStack Start | quick full-stack, small surface |
 
-3. **Confirm the plan** with a small mermaid diagram of the layout, app names and ports, e.g.:
+3. **Confirm the plan** with a mermaid diagram of `apps/*` and `packages/*`, each app's stack and port.
 
-   ```mermaid
-   flowchart LR
-     subgraph apps
-       W["apps/web: TanStack Start :3000"]
-       A["apps/api: FastAPI :8000"]
-     end
-     subgraph packages
-       T[packages/typescript-config]
-       E[packages/eslint-config]
-     end
-     W --> T & E
-     W -- HTTP --> A
-   ```
+Defaults unless the owner says otherwise: Turborepo monorepo even for one app, npm workspaces, current Node LTS in `.nvmrc`. Ports: web 3000+, Nest 4000+, Python 8000+, unique per app (parallel e2e runs must never reuse another app's server).
 
-Defaults unless the owner says otherwise: Turborepo monorepo (`apps/*`, `packages/*`) even for one app; npm workspaces; Node from `templates/base/.nvmrc`. Ports: web apps 3000+, Nest 4000+, Python 8000+, one per app.
-
-## 2. Scaffold the monorepo
+## 1. Base layer (repo root)
 
 ```sh
 npx create-turbo@latest <name> -m npm --skip-install --no-git
 cd <name> && git init
-rm -rf apps/web apps/docs packages/ui          # example apps; keep packages/typescript-config
 ```
 
-Check each scaffolder's `--help` before using it; flags below were verified on 2026-12-11.
+Remove the example apps (`apps/web`, `apps/docs`) and `packages/ui`; keep `packages/typescript-config` and `packages/eslint-config`. Root dev dependencies: `npm i -D lefthook@latest @commitlint/cli@latest @commitlint/config-conventional@latest prettier@latest prettier-plugin-tailwindcss@latest`.
 
-- Replace `packages/eslint-config` with `templates/packages/eslint-config/` (ESLint + typescript-eslint, errors not warnings, blocks deep relative imports), then `npm i -D -w @repo/eslint-config @eslint/js@latest eslint@latest eslint-config-prettier@latest eslint-plugin-turbo@latest typescript-eslint@latest`.
-- Copy `templates/base/` to the root: merge `package.scripts.json` into `package.json` `scripts` (then delete it); append `gitignore.append` to `.gitignore` (then delete it).
-- Root dev dependencies: `npm i -D @commitlint/cli@latest @commitlint/config-conventional@latest lefthook@latest prettier@latest prettier-plugin-tailwindcss@latest typescript@<newest version typescript-eslint supports>`. Check `npm view typescript-eslint peerDependencies`: on 2026-12-11 it supports `<6.1`, so `typescript@~6.0`, while create-turbo pins TypeScript 7, which crashes ESLint. Use one TypeScript version for the whole monorepo.
+Requirements:
 
-## 3. Scaffold each app and apply its overlay
+- **TypeScript**: one version for the whole monorepo, the newest that `typescript-eslint` supports (`npm view typescript-eslint peerDependencies`). create-turbo may pin a newer major that crashes ESLint (seen 2026-12-11: TS 7 vs typescript-eslint `<6.1`). Apps do not pin their own.
+- **Shared ESLint config** (`packages/eslint-config`): ESLint + `typescript-eslint` recommended, `eslint-config-prettier`, no rule downgraded to warnings (create-turbo's version uses a Babel parser and `only-warn`; replace both). Exports a `noDeepRelativeImports` block: `no-restricted-imports` with pattern `../../*` and a message pointing to the `@/` alias or a workspace package. Every TS app spreads it, even when it keeps its framework's ESLint config.
+- **Prettier** at the root with `prettier-plugin-tailwindcss`; `.prettierignore` covers build output, caches, `proof/`, `test-results/`, `playwright-report/`, `storybook-static/`, generated route files, `next-env.d.ts`, Python caches.
+- **Root scripts**: `dev`, `build`, `lint`, `check-types`, `test`, `test:e2e` through `turbo run`; `format` / `format:check` with Prettier; `prepare: lefthook install`.
+- **turbo.json** tasks: `build`, `lint`, `check-types`, `test`, `test:e2e` (no cache), `build-storybook`, `dev` (persistent, no cache), with outputs for each framework's build dir.
+- **lefthook** (read `npx lefthook --help` and its docs):
+  - pre-commit, parallel: Prettier `--write` on staged files; one ESLint `--fix` command per JS/TS app with `root: apps/<app>/` and a JS/TS glob; one `ruff check --fix` + `ruff format` per Python app; all with `stage_fixed: true`.
+  - commit-msg: `commitlint --edit {1}`.
+  - pre-push: `turbo run check-types` and `turbo run test`.
+  - Hooks are never bypassed; a failure is fixed and the commit retried.
+- **commitlint**: extends `@commitlint/config-conventional`.
+- **CI** (GitHub Actions): Node from `.nvmrc` with npm cache, `npm ci`, commitlint over the PR's commits, `format:check`, `turbo run lint check-types test build`, `playwright install --with-deps chromium`, `test:e2e`, upload the Playwright report on failure. Add `astral-sh/setup-uv` when there is a Python app.
+- **Repo files**: `.editorconfig`, `.nvmrc`, `.gitignore` additions for `proof/`, `test-results/`, `playwright-report/`, `storybook-static/`, `.turbo/`, `.venv/`, `__pycache__/`.
+- **AGENTS.md** top section: what the project is, the layout diagram, the domain-organization rule, how to run tasks for one app (`npx turbo run <task> --filter=<app>`). `CLAUDE.md` contains `@AGENTS.md`. `setup-skills` adds the managed sections.
 
-Run the official scaffolder into `apps/<app>`, then follow the stack's overlay exactly:
+## 2. Stack layer (each app in `apps/<app>`)
 
-- Next.js: `templates/stacks/nextjs/OVERLAY.md`
-- TanStack Start: `templates/stacks/tanstack-start/OVERLAY.md`
-- NestJS: `templates/stacks/nestjs/OVERLAY.md`
-- Python (uv + FastAPI): `templates/stacks/python-fastapi/OVERLAY.md`
+Run the generator, then meet the stack's requirements: [stacks/nextjs.md](stacks/nextjs.md) · [stacks/tanstack-start.md](stacks/tanstack-start.md) · [stacks/nestjs.md](stacks/nestjs.md) · [stacks/python-fastapi.md](stacks/python-fastapi.md).
 
-Frontend apps also get `templates/react/` (Vitest + Testing Library, Playwright with mobile 390 / desktop 1440 projects, a sample `features/welcome` component with spec and story, ui-sdk + Tailwind v4 CSS).
+Requirements for every app:
 
-For each app, add its hook commands to the root `lefthook.yml` (`eslint-<app>` with `root: apps/<app>/`, or `ruff-<app>` for Python) and remove the `APP` placeholder entry.
+- Scripts `dev` (on its assigned port), `build`, `lint`, `check-types`, `test`; frontend apps also `test:e2e`, `playwright:install`, `storybook`, `build-storybook`.
+- **`@/` alias** → `./src/*` (tsconfig `paths`), mirrored in every tool that resolves imports: bundler, Vitest (`resolve.tsconfigPaths`), Storybook, Nest build. Shared packages are imported by workspace name (`@repo/ui`). No `../../` imports (lint enforces). For files outside `src/` (e.g. `.storybook/preview`), use a `package.json` `imports` entry such as `#storybook/*`.
+- **Domain folders**: `src/features/<domain>/` (frontend) or `src/<domain>/` (backend), specs next to the code. `src/shared/` or `packages/*` only for code two domains already use.
+- A first example in a domain folder (component or endpoint) with its spec, so every tool has something real to run.
 
-### Owner rules for app code
+## 3. Frontend layer (apps with UI)
 
-- **UI**: `@ui-sdk/react` first (import per component: `@ui-sdk/react/button`; docs ship in `node_modules/@ui-sdk/react/docs/`). Build a component from scratch only when ui-sdk has nothing suitable, and say why. Styling with Tailwind v4 utilities.
-- **Organize by domain**: `src/features/<domain>/` holds that domain's components, routes/handlers, services and specs. Shared code goes to `src/shared/` or a `packages/*` package only once two domains actually need it.
-- **Tests**: every backend file (service, controller/route, handler, util) has a spec (Vitest for TS, pytest for Python); every frontend component has a Vitest + Testing Library spec; reusable components get Storybook stories; every page gets a Playwright e2e spec (see `verify`).
-- **Commits**: Conventional Commits, hooks never bypassed.
+Requirements:
+
+- **Tailwind CSS v4** at `@latest`, set up per the framework's official Tailwind guide (generators usually do this; upgrade to latest).
+- **`@ui-sdk/react` + `@ui-sdk/core`** at `@latest`. Read `node_modules/@ui-sdk/react/docs/installation.md` and `styling-and-animation.md`. With Tailwind, the global stylesheet imports `@ui-sdk/core/layer.css`, then `tailwindcss`, then `@ui-sdk/core/web.css` in `layer(components)` (as of 0.1.0-beta.25). Components import per entry (`@ui-sdk/react/button`). Build from ui-sdk first; from scratch only when it has nothing suitable, and say why.
+- **Foundation UI (atomic design)**: generic, domain-free components live in `src/shared/ui/{atoms,molecules,organisms}` and move to `packages/ui/src/{atoms,molecules,organisms}` when a second app needs them. Atoms and molecules wrap or compose ui-sdk. Each has a Vitest spec and a Storybook story. Domain components stay in their domain folder.
+- **Vitest + Testing Library**: `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom` at `@latest`; a Vitest config separate from the app's bundler config (framework plugins such as TanStack Start's break under Vitest) with the React plugin, jsdom, a setup file that loads `@testing-library/jest-dom/vitest` and cleans up after each test, `resolve.tsconfigPaths`, include `src/**/*.test.{ts,tsx}`.
+- **Playwright** (`@playwright/test@latest` as a dev dependency; read `npm init playwright@latest -- --help` and the config docs): test dir `e2e/`; Chromium only; projects `mobile` (390×844, `isMobile`, `hasTouch`) and `desktop` (1440×900); `fullyParallel`; `forbidOnly` and retries on CI; trace, screenshot and video kept on failure; `webServer` running the app's `dev` on its port with `reuseExistingServer: true`; `playwright:install` script installs Chromium only (`--with-deps` only on CI).
+- **Page specs**: one per page. Wait for hydration before interacting with server-rendered pages (`waitUntil: 'networkidle'` or an equivalent ready signal; seen 2026-12-11: clicks on mobile were lost without it). Each spec runs an `@axe-core/playwright` scan and fails on `serious` or `critical` violations. Proof screenshots come from the specs (`PROOF=1` writes `proof/<page>-<project>.png`).
+- **Accessibility lint**: `eslint-plugin-jsx-a11y` **strict** rules (new code has no legacy to migrate, so strict costs nothing and catches more). If the framework config already registers the plugin (Next.js does), enable the strict rule set from that registered plugin instead of installing a second copy (its ESLint peer range may block install).
+- **Storybook** at latest (`npx storybook@latest init` with the framework type, `--yes --no-dev`, features docs and a11y; read `--help`): delete the generated demo stories; the preview imports the app's global CSS; stories use the current CSF format the generator sets up; `main.ts` must resolve its framework and addons in an npm monorepo (seen 2026-12-11: generated `getAbsolutePath` broke preset resolution, plain package names worked); `tsconfig` includes `.storybook/`; ESLint ignores `storybook-static/` (re-check after init: it rewrites the ESLint config).
+- ESLint ignores every build/test output dir (`dist`, `.output`, `.next`, `storybook-static`, `playwright-report`, `test-results`).
+- **Assets**: an `asset:add` script that meets the `add-asset` skill's requirements, with `sharp` as a dev dependency.
 
 ## 4. Install, hooks, skills
 
 ```sh
-npm install                 # npm 11 may block install scripts; `prepare` still runs `lefthook install`
-npx lefthook install        # only if .git/hooks has no pre-commit/commit-msg
-npx playwright install chromium   # once per machine (from an app with @playwright/test)
+npm install                       # npm 11+ may block install scripts; `prepare` still runs lefthook install
+npx lefthook install              # if .git/hooks lacks pre-commit, commit-msg, pre-push
+npm run playwright:install -w <app>
 ```
 
-Then run the `setup-skills` skill: it installs the skills and writes `AGENTS.md` `## Workflow`, `## Verify`, `## Proof`. Fill the top of `AGENTS.md` (from `templates/base/AGENTS.md`) with the project description and the layout diagram.
+Run the `setup-skills` skill (skills + `AGENTS.md` Workflow/Verify/Proof).
 
-## 5. Verify the first run (with proof)
+## 5. Verification checklist (all must pass; fix the setup, never the check)
 
-All must pass before the first commit; fix overlays, not checks:
-
-```sh
-npm run format && npm run format:check
-npx turbo run lint check-types test build build-storybook
-PROOF=1 npm run test:e2e        # proof/home-mobile.png and proof/home-desktop.png per frontend app
-npm run dev                     # every app starts on its port
-```
-
-Look at the proof screenshots. Then commit through the hooks: `git add -A && git commit -m "chore: scaffold <name>"`. A hook failure is fixed and retried, never bypassed.
+- [ ] `npm install` clean, hooks present in `.git/hooks`
+- [ ] `npm run format && npm run format:check`
+- [ ] `npx turbo run lint check-types test build build-storybook`
+- [ ] lint rejects a `../../` import and an `<img>` without `alt` (try once, then delete)
+- [ ] `PROOF=1 npm run test:e2e`: every page spec passes at both viewports with no serious/critical axe violations; look at `proof/*.png`
+- [ ] `npm run dev`: every app answers on its port
+- [ ] a bad commit message is rejected by commitlint; `git commit -m "chore: scaffold <name>"` passes all hooks
+- [ ] `npx lefthook run pre-push` passes
 
 ## 6. Report
 
-- What was created (diagram of apps/packages, ports, commands from `## Verify`).
-- Results of every check above, with proof paths.
-- Anything an overlay step had to do differently from `templates/` (and the fix to upstream into `nopitown/workflow`).
+Layout diagram with apps, ports and commands; result of each checklist item with proof paths; any requirement that needed a workaround (with the reason), so this skill can be updated in `nopitown/workflow`.
