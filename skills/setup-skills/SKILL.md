@@ -144,6 +144,7 @@ End with a report to the user:
   - no type check / lint / build
   - JS/TS repo whose git hooks do not run Prettier and ESLint on staged files, type-check before push, and commitlint on commit-msg (name which are missing, and whether hooks are installed in `.git/hooks`)
   - commit history or CI not enforcing Conventional Commits
+  - `.gitignore` missing entries (`.env*` with `!.env.example`, `.turbo/`, `coverage/`, build outputs, `playwright-report/`, `test-results/`, `storybook-static/`, `proof/`), tracked files that should be ignored (`git ls-files -ci --exclude-standard`), `git status` not clean after build/tests, no `.env.example` or env vars read in code but missing from it
   - TypeScript without `@/` path aliases, or with `../../` imports (count them) and no lint rule against them
   - UI code without `eslint-plugin-jsx-a11y`, or page specs without an axe scan
   - foundation UI not organized as atoms/molecules/organisms, or built from scratch where `@ui-sdk/react` has a component (only when the repo uses ui-sdk)
@@ -167,5 +168,7 @@ The owner's standard setup is described as commands and requirements in the `new
 - **Tests**: Vitest + Testing Library, pytest for Python, Playwright (step 3) with axe scans, Storybook for shared components.
 - **Assets**: an `asset:add` script per the `add-asset` skill.
 - **CI**: format check, lint, type check, tests, build, e2e, commitlint on PRs.
+- **`.gitignore`**: keep the existing file; append the missing stack entries from gitignore.io (`curl -sL "https://www.toptal.com/developers/gitignore/api/<node,python,nextjs,turbo,...>"`), ensure `.env*` except `.env.example`, `.turbo/`, `coverage/`, build outputs, `playwright-report/`, `test-results/`, `storybook-static/`, `proof/` are ignored, and deduplicate. OS/editor files go in the global `~/.config/git/ignore`, not the repo.
+- **`.env.example`**: listing every env var the code reads, names only.
 
 Do not fix other gaps unless asked; report them.

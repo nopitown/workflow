@@ -41,6 +41,7 @@ It asks what you are building (one question at a time), recommends a stack (Next
 - lefthook (Prettier + ESLint on staged files, commitlint on commit-msg, type-check and tests on pre-push), Conventional Commits enforced locally and in CI;
 - per app: `@/` aliases, domain folders, Vitest (or pytest), and for UI apps Tailwind v4, `@ui-sdk/react`, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), jsx-a11y strict, Storybook, an `asset:add` script;
 - CI running format, lint, types, tests, build and e2e;
+- a `.gitignore` built from the generators' files plus gitignore.io stack entries and the owner's required entries, and an `.env.example` per app (names only). OS and editor files (`.DS_Store`, `.idea/`, `.vscode/` settings) belong in your global `~/.config/git/ignore`, not in repos;
 - `setup-skills` already run, and a first commit that passed every hook.
 
 ### Existing repo

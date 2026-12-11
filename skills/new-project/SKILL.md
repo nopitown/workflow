@@ -66,7 +66,14 @@ Requirements:
   - Hooks are never bypassed; a failure is fixed and the commit retried.
 - **commitlint**: extends `@commitlint/config-conventional`.
 - **CI** (GitHub Actions): Node from `.nvmrc` with npm cache, `npm ci`, commitlint over the PR's commits, `format:check`, `turbo run lint check-types test build`, `playwright install --with-deps chromium`, `test:e2e`, upload the Playwright report on failure. Add `astral-sh/setup-uv` when there is a Python app.
-- **Repo files**: `.editorconfig`, `.nvmrc`, `.gitignore` additions for `proof/`, `test-results/`, `playwright-report/`, `storybook-static/`, `.turbo/`, `.venv/`, `__pycache__/`.
+- **Repo files**: `.editorconfig`, `.nvmrc`.
+- **`.gitignore`** (commands, not a stored file): keep what the generators created, then append the stack entries from gitignore.io for the stacks actually used (valid names on 2026-12-11 include `node`, `python`, `nextjs`, `react`, `storybookjs`, `turbo`; check `curl -sL https://www.toptal.com/developers/gitignore/api/list`):
+
+  ```sh
+  curl -sL "https://www.toptal.com/developers/gitignore/api/node,turbo,nextjs,storybookjs,python" >> .gitignore
+  ```
+
+  Then make sure these are ignored: `.env` and `.env.*` except `.env.example` (`!.env.example`), `.turbo/`, `coverage/`, `dist/`, `build/` and each framework's output (`.next/`, `.output/`), `playwright-report/`, `test-results/`, `storybook-static/`, `proof/`, `.venv/`, `__pycache__/`. Remove duplicate lines (keep the first occurrence and negations after the pattern they negate). OS and editor files (`.DS_Store`, `.idea/`) belong in the owner's global `~/.config/git/ignore`, not in the repo.
 - **AGENTS.md** top section: what the project is, the layout diagram, the domain-organization rule, for frontend apps a pointer to the workflow skill's FRONTEND.md plus the repo specifics it needs (token file, typography variants, image dir, breakpoints), how to run tasks for one app (`npx turbo run <task> --filter=<app>`). `CLAUDE.md` contains `@AGENTS.md`. `setup-skills` adds the managed sections.
 
 ## 2. Stack layer (each app in `apps/<app>`)
@@ -79,6 +86,7 @@ Requirements for every app:
 - **`@/` alias** → `./src/*` (tsconfig `paths`), mirrored in every tool that resolves imports: bundler, Vitest (`resolve.tsconfigPaths`), Storybook, Nest build. Shared packages are imported by workspace name (`@repo/ui`). No `../../` imports (lint enforces). For files outside `src/` (e.g. `.storybook/preview`), use a `package.json` `imports` entry such as `#storybook/*`.
 - **Domain folders**: `src/features/<domain>/` (frontend) or `src/<domain>/` (backend), specs next to the code. `src/shared/` or `packages/*` only for code two domains already use.
 - A first example in a domain folder (component or endpoint) with its spec, so every tool has something real to run.
+- **`.env.example`** in each app listing every environment variable the app reads (grep the code and configs: `process.env.*`, `import.meta.env.*`, `os.environ`, settings classes), names only with a short comment, no values. Real `.env*` files stay ignored.
 
 ## 3. Frontend layer (apps with UI)
 
@@ -115,6 +123,8 @@ Run the `setup-skills` skill (skills + `AGENTS.md` Workflow/Verify/Proof).
 - [ ] `npm run dev`: every app answers on its port
 - [ ] a bad commit message is rejected by commitlint; `git commit -m "chore: scaffold <name>"` passes all hooks
 - [ ] `npx lefthook run pre-push` passes
+- [ ] `git status --porcelain` is empty after install, build, tests, e2e and Storybook build (every generated file is either committed or ignored)
+- [ ] `git check-ignore .env` matches and `git check-ignore .env.example` does not
 
 ## 6. Report
 
