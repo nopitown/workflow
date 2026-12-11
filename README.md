@@ -8,10 +8,41 @@ Shared agent skills for Claude Code, Codex and Grok. One set of `SKILL.md` files
 - **Repo facts live in that repo's `AGENTS.md`.** Exact verify commands, how to start the app, how to take screenshots, viewports, upload method, push/approval rules. Skills read them from there.
 - `CLAUDE.md` contains `@AGENTS.md`, so Claude reads the same file Codex and Grok read.
 
+## Entry point: `workflow`
+
+Just ask for the change, in English or Spanish ("fix the header", "agrega un filtro"). The [`workflow`](skills/workflow/SKILL.md) skill triggers on plain change/fix/build requests and routes the work through the other skills, reading every command from the repo's `AGENTS.md`:
+
+```mermaid
+flowchart LR
+  R[Request] --> C{Clear and small?}
+  C -- yes --> B[Build: verify]
+  C -- unclear or large --> G[grilling / grill-me]
+  C -- unsure look or feel --> P[prototype: 3+ options, tabs]
+  G --> PL[Plan]
+  P --> PL
+  PL -- module structure changes --> CD[codebase-design]
+  PL --> B
+  CD --> B
+  B -- "send PR" --> S[ship-pr]
+  B --> D{Decision agreed?}
+  S --> D
+  D -- yes --> DM[domain-modeling: ADR, GLOSSARY.md]
+```
+
+`improve-codebase-architecture` and `setup-skills` stay outside the flow and run only on request.
+
+It also carries the owner's preferences (repeated in each repo's `AGENTS.md` `## Workflow` section):
+
+- **Prototypes**: always at least 3 options, in one page with tabs to switch between them. This overrides the upstream `prototype` skill, which is not edited.
+- **Diagrams**: plans, architecture, flows and explanations come with a diagram (mermaid in markdown, PRs and ADRs; inline visual in chat when supported).
+
+It replaces the per-repo `workflow` skill in v2.nopitown.com, which hardcoded that repo's commands.
+
 ## Skills
 
 | Skill | Use it for |
 |---|---|
+| [`workflow`](skills/workflow/SKILL.md) | Entry point for any change/fix/build request: clarify, plan, build, ship, record. |
 | [`setup-skills`](skills/setup-skills/SKILL.md) | Install/update these skills in a repo, scan it, install the upstream skills below, write `## Workflow`, `## Verify` and `## Proof` in `AGENTS.md`, report gaps. |
 | [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first for behavior, screenshots at 390px and 1440px for visuals, run Verify commands, report what was not verified. |
 | [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review the diff, verify, fix, capture proof, open the PR with a `## Proof` section. |
