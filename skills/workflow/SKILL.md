@@ -51,7 +51,9 @@ Read the relevant code and docs first. Know the problem, whether the change solv
 Follow the `verify` skill:
 
 - Behavior change: failing test first, then the code.
-- Visual change: screenshots at 390px and 1440px (plus any viewports in `AGENTS.md`), looked at before reporting.
+- Web page added, changed or removed: create, update or delete its Playwright e2e spec (renders, key content and navigation, main interactions, both viewports). Playwright is the only browser tool.
+- Visual change: proof screenshots at 390px and 1440px (plus any viewports in `AGENTS.md`) taken by those specs, looked at before reporting.
+- While working, run only the affected specs; run the full e2e suite before shipping.
 - Run every `## Verify` command from `AGENTS.md` before saying done; report what was not verified.
 
 Follow the request's authorization for commits, pushes and other external actions.
