@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Create a new project from scratch with the owner's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, runs the official generators at their latest versions (create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to the owner's requirements (hooks, commitlint, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
+description: Create a new project from scratch with Eli Manrique's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, runs the official generators at their latest versions (create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to Eli Manrique's requirements (hooks, commitlint, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
 ---
 
 # New project
@@ -26,7 +26,7 @@ flowchart TB
 
 ## 0. Ask (one question at a time, options, recommended first)
 
-Never scaffold before the owner confirms.
+Never scaffold before Eli Manrique confirms.
 
 1. **What are you building?** (skip if the request says) marketing/content site · web app with backend · API only · data/AI service · internal tool.
 2. **Recommend a stack** with one line of why, and ask for a preference:
@@ -41,7 +41,7 @@ Never scaffold before the owner confirms.
 
 3. **Confirm the plan** with a mermaid diagram of `apps/*` and `packages/*`, each app's stack and port.
 
-Defaults unless the owner says otherwise: Turborepo monorepo even for one app, npm workspaces, current Node LTS in `.nvmrc`. Ports: web 3000+, Nest 4000+, Python 8000+, unique per app (parallel e2e runs must never reuse another app's server).
+Defaults unless Eli Manrique says otherwise: Turborepo monorepo even for one app, npm workspaces, current Node LTS in `.nvmrc`. Ports: web 3000+, Nest 4000+, Python 8000+, unique per app (parallel e2e runs must never reuse another app's server).
 
 ## 1. Base layer (repo root)
 
@@ -73,7 +73,7 @@ Requirements:
   curl -sL "https://www.toptal.com/developers/gitignore/api/node,turbo,nextjs,storybookjs,python" >> .gitignore
   ```
 
-  Then make sure these are ignored: `.env` and `.env.*` except `.env.example` (`!.env.example`), `.turbo/`, `coverage/`, `dist/`, `build/` and each framework's output (`.next/`, `.output/`), `playwright-report/`, `test-results/`, `storybook-static/`, `proof/`, `.venv/`, `__pycache__/`. Remove duplicate lines (keep the first occurrence and negations after the pattern they negate). OS and editor files (`.DS_Store`, `.idea/`) belong in the owner's global `~/.config/git/ignore`, not in the repo.
+  Then make sure these are ignored: `.env` and `.env.*` except `.env.example` (`!.env.example`), `.turbo/`, `coverage/`, `dist/`, `build/` and each framework's output (`.next/`, `.output/`), `playwright-report/`, `test-results/`, `storybook-static/`, `proof/`, `.venv/`, `__pycache__/`. Remove duplicate lines (keep the first occurrence and negations after the pattern they negate). OS and editor files (`.DS_Store`, `.idea/`) belong in Eli Manrique's global `~/.config/git/ignore`, not in the repo.
 - **AGENTS.md** top section: what the project is, the layout diagram, the domain-organization rule, for frontend apps a pointer to the workflow skill's FRONTEND.md plus the repo specifics it needs (token file, typography variants, image dir, breakpoints), how to run tasks for one app (`npx turbo run <task> --filter=<app>`). `CLAUDE.md` contains `@AGENTS.md`. `setup-skills` adds the managed sections.
 
 ## 2. Stack layer (each app in `apps/<app>`)

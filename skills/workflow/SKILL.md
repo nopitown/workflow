@@ -32,10 +32,10 @@ flowchart LR
 Read the relevant code and docs first. Know the problem, whether the change solves it, and how it will be verified.
 
 - **Small and clear**: go straight to Build. Do not interview.
-- **Unclear or large** (several valid designs, cross-cutting, risky, vague goal): use the `grilling` skill to settle decisions before building. Ask only what the repo cannot answer, give a recommended answer for each question. (`grill-me` is the same interview but runs only when the owner names it, e.g. `/grill-me`.)
+- **Unclear or large** (several valid designs, cross-cutting, risky, vague goal): use the `grilling` skill to settle decisions before building. Ask only what the repo cannot answer, give a recommended answer for each question. (`grill-me` is the same interview but runs only when Eli Manrique names it, e.g. `/grill-me`.)
 - **Unsure how a UI or logic should look or feel**: use the `prototype` skill, with the overrides below. An exploration-only request ends with the comparison and the chosen option.
 
-### Prototype overrides (owner preference; these win over the prototype skill)
+### Prototype overrides (Eli Manrique's preference; these win over the prototype skill)
 
 - Always build **at least 3 options**.
 - Put all options in **one page with tabs** to switch between them. Not separate pages or routes, not one after another on a long page.
@@ -72,7 +72,7 @@ Before shipping or saying done, follow the `verify` skill's regression impact st
 
 ## 5. Ship
 
-When the owner says "send PR", "code review and send PR", "ship it", "manda el PR" or similar, use the `ship-pr` skill.
+When Eli Manrique says "send PR", "code review and send PR", "ship it", "manda el PR" or similar, use the `ship-pr` skill.
 
 ## 6. Record
 
@@ -80,14 +80,14 @@ When a decision is agreed (architecture trade-off, product rule, domain term), u
 
 ## Outside the flow
 
-Only when the owner asks:
+Only when Eli Manrique asks:
 
 - `improve-codebase-architecture`: architecture review (runs only when named).
 - `setup-skills`: install/update skills and refresh `AGENTS.md`.
 
-## Diagrams (owner preference)
+## Diagrams (Eli Manrique's preference)
 
-The owner is very visual and learns best from diagrams of workflows. Whenever you explain a plan, an architecture, a flow, or how something works:
+Eli Manrique is very visual and learns best from diagrams of workflows. Whenever you explain a plan, an architecture, a flow, or how something works:
 
 - Include a diagram: a `mermaid` block in markdown, PRs and ADRs (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `erDiagram` as fits).
 - In chat, show an inline visual when the agent supports it; otherwise a mermaid block.

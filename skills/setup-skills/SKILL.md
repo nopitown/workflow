@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: "Adopt an existing repo into the owner's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to \"set up skills\", \"update skills\", \"configurar skills\", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, offers the owner's missing standard setup (hooks, commitlint, lint and a11y, aliases, tests, Playwright, CI), and ends with a gaps report."
+description: "Adopt an existing repo into Eli Manrique's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to \"set up skills\", \"update skills\", \"configurar skills\", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, offers Eli Manrique's missing standard setup (hooks, commitlint, lint and a11y, aliases, tests, Playwright, CI), and ends with a gaps report."
 ---
 
 # Setup skills
@@ -9,7 +9,7 @@ Principle: the skills are generic and identical in every repo. Everything specif
 
 Safe to rerun: every step updates in place.
 
-**Changes nothing beyond the skill folders, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md` without asking.** Hooks, configs, dependencies, CI and Playwright are offered (step 3 and step 6) and applied only after the owner agrees. New projects come from `new-project`, which runs this skill as its last step.
+**Changes nothing beyond the skill folders, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md` without asking.** Hooks, configs, dependencies, CI and Playwright are offered (step 3 and step 6) and applied only after Eli Manrique agrees. New projects come from `new-project`, which runs this skill as its last step.
 
 ## 1. Install or update the skills
 
@@ -79,17 +79,17 @@ Create `AGENTS.md` if missing. Keep every existing line. Own only the content be
 - Web testing: Playwright only (local install, commands in `## Verify`). Every page added or changed gets an e2e spec; run affected specs while working, the full suite before shipping.
 - Specs: every backend file (service, controller/route, handler, util) has a spec (Vitest / pytest); every frontend component has a Vitest + Testing Library spec; reusable components have Storybook stories.
 - Before shipping, map the regression impact: changed symbols → usages → pages → covering tests (mermaid + table), and run those specs.
-- `grill-me`: only for unclear or large requests, or when the owner asks. Small, clear changes go straight to work.
+- `grill-me`: only for unclear or large requests, or when Eli Manrique asks. Small, clear changes go straight to work.
 - `prototype`: answer a UI or logic question with throwaway code before building the real thing.
 - When using `prototype`: always at least 3 options, all in ONE page with tabs to switch between them (not separate pages or routes, not stacked one after another).
 - `domain-modeling`: record agreed decisions as ADRs in `<decisions dir, e.g. docs/adr/>` and terms in `GLOSSARY.md`.
-- `codebase-design` / `improve-codebase-architecture`: when the owner asks for a refactor or an architecture review.
+- `codebase-design` / `improve-codebase-architecture`: when Eli Manrique asks for a refactor or an architecture review.
 - Frontend: follow the `workflow` skill's FRONTEND.md (ui-sdk first, atomic foundation UI, typography variants, no `useEffect`, server components + client islands, jsx-a11y + axe, `add-asset` for images, `@/` imports). Repo specifics: <token file, typography variants, image dir, breakpoints>.
 - Code organization: by domain (`features/<domain>/` with its own specs), not by technical type. Extract to a shared module/package only when two or more domains actually need it and it makes change easier; no speculative abstractions.
 - `verify` before claiming done; `ship-pr` for "code review and send PR"; `add-asset` for any image or static asset (2x rendered size, WebP/SVG, never by hand).
 - Commits: Conventional Commits (`feat(scope): ...`, `fix: ...`). Never bypass or disable git hooks (no `--no-verify`, `HUSKY=0`, `LEFTHOOK=0`); if a hook or commitlint rejects a commit, fix the cause and retry until it passes, or stop and report if the fix is out of scope.
 - `grill-me` and `improve-codebase-architecture` only run when named explicitly, e.g. `/grill-me` or "use grill-me".
-- Diagrams: the owner learns best from diagrams. When explaining a plan, architecture, flow or how something works, include one (`mermaid` in markdown, PRs and ADRs; an inline visual in chat when supported). PRs that change a flow include a small diagram of it.
+- Diagrams: Eli Manrique learns best from diagrams. When explaining a plan, architecture, flow or how something works, include one (`mermaid` in markdown, PRs and ADRs; an inline visual in chat when supported). PRs that change a flow include a small diagram of it.
 <!-- workflow:workflow:end -->
 
 ## Verify
@@ -157,9 +157,9 @@ End with a report to the user:
   - Verify commands that failed when run
   - anything assumed instead of confirmed
 
-## 7. Offer the owner's standard setup
+## 7. Offer Eli Manrique's standard setup
 
-The owner's standard setup is described as commands and requirements in the `new-project` skill (`SKILL.md` layers and `stacks/*.md`), not as files. For each gap it covers, offer the fix (what would change, which commands run), apply only what the owner accepts, read the tool's current docs before configuring, and install at `@latest`:
+Eli Manrique's standard setup is described as commands and requirements in the `new-project` skill (`SKILL.md` layers and `stacks/*.md`), not as files. For each gap it covers, offer the fix (what would change, which commands run), apply only what Eli Manrique accepts, read the tool's current docs before configuring, and install at `@latest`:
 
 - **Git hooks (JS/TS repos, lefthook)**: pre-commit Prettier `--write` and ESLint `--fix` on staged files with `stage_fixed: true`; commit-msg commitlint; pre-push type-check (`tsc --noEmit` or `turbo run check-types`) and tests; `prepare: lefthook install`. If the repo already uses husky, offer to add the missing checks there instead of switching.
 - **Commitlint** with `@commitlint/config-conventional`.

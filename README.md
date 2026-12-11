@@ -1,8 +1,8 @@
 # workflow
 
-The owner's **project starter and agent workflow** for Claude Code, Codex and Grok. It does two things:
+Eli Manrique's **project starter and agent workflow** for Claude Code, Codex and Grok. It does two things:
 
-1. **Starts projects**: `new-project` scaffolds a repo with the official generators and configures it to the owner's standards (Turborepo, lefthook + commitlint, ESLint/Prettier, Vitest, Playwright + axe, Storybook, Tailwind v4 + `@ui-sdk/react`, CI).
+1. **Starts projects**: `new-project` scaffolds a repo with the official generators and configures it to Eli Manrique's standards (Turborepo, lefthook + commitlint, ESLint/Prettier, Vitest, Playwright + axe, Storybook, Tailwind v4 + `@ui-sdk/react`, CI).
 2. **Runs the work**: `workflow` and the skills around it decide how every change is clarified, built, tested, proven, shipped and recorded.
 
 ## Principles
@@ -41,7 +41,7 @@ It asks what you are building (one question at a time), recommends a stack (Next
 - lefthook (Prettier + ESLint on staged files, commitlint on commit-msg, type-check and tests on pre-push), Conventional Commits enforced locally and in CI;
 - per app: `@/` aliases, domain folders, Vitest (or pytest), and for UI apps Tailwind v4, `@ui-sdk/react`, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), jsx-a11y strict, Storybook, an `asset:add` script;
 - CI running format, lint, types, tests, build and e2e;
-- a `.gitignore` built from the generators' files plus gitignore.io stack entries and the owner's required entries, and an `.env.example` per app (names only). OS and editor files (`.DS_Store`, `.idea/`, `.vscode/` settings) belong in your global `~/.config/git/ignore`, not in repos;
+- a `.gitignore` built from the generators' files plus gitignore.io stack entries and Eli Manrique's required entries, and an `.env.example` per app (names only). OS and editor files (`.DS_Store`, `.idea/`, `.vscode/` settings) belong in your global `~/.config/git/ignore`, not in repos;
 - `setup-skills` already run, and a first commit that passed every hook.
 
 ### Existing repo
@@ -84,7 +84,7 @@ flowchart LR
 
 `improve-codebase-architecture`, `setup-skills` and `new-project` stay outside the flow and run on request. Image and asset requests go to `add-asset`.
 
-Owner preferences it carries (also written into each repo's `AGENTS.md`):
+Eli Manrique's preferences it carries (also written into each repo's `AGENTS.md`):
 
 - **Prototypes**: at least 3 options in one page with tabs (overrides the upstream `prototype` skill, which is not edited).
 - **Code organization**: by domain; shared code only once two domains use it; no speculative abstractions; `@/` imports, never `../../`.
@@ -111,7 +111,7 @@ Owner preferences it carries (also written into each repo's `AGENTS.md`):
 
 | Skill | Why |
 |---|---|
-| `grill-me` | Interview the owner before starting, for unclear or large requests or when asked. Runs only when named (`/grill-me`). |
+| `grill-me` | Interview Eli Manrique before starting, for unclear or large requests or when asked. Runs only when named (`/grill-me`). |
 | `grilling` | The interview itself; `grill-me` and `improve-codebase-architecture` call it. |
 | `prototype` | Throwaway code to settle a UI or logic question before building. |
 | `domain-modeling` | Record agreed decisions: ADRs and `GLOSSARY.md`. |

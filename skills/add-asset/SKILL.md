@@ -1,6 +1,6 @@
 ---
 name: add-asset
-description: Add an image or other static asset to a frontend project, optimized for 2x its rendered size. Use when the owner pastes, drops or shares an image, logo, icon, illustration, photo or SVG and wants it in the site or app ("add this image", "use this logo", "put this photo on the page", "agrega esta imagen", "usa este logo"). Finds the rendered width in code, resizes with sharp (lanczos3) to WebP or keeps SVG, renders it without re-encoding, and reports dimensions and weight.
+description: Add an image or other static asset to a frontend project, optimized for 2x its rendered size. Use when Eli Manrique pastes, drops or shares an image, logo, icon, illustration, photo or SVG and wants it in the site or app ("add this image", "use this logo", "put this photo on the page", "agrega esta imagen", "usa este logo"). Finds the rendered width in code, resizes with sharp (lanczos3) to WebP or keeps SVG, renders it without re-encoding, and reports dimensions and weight.
 ---
 
 # Add asset

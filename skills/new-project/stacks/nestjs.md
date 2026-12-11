@@ -10,7 +10,7 @@ As of Nest 12 the generator sets up ESM, Vitest (unit `*.spec.ts` and API e2e wi
 
 Requirements:
 
-- Lint is ESLint + typescript-eslint (owner standard), not oxlint: remove oxlint and its config, use `@repo/eslint-config` (which includes `noDeepRelativeImports`).
+- Lint is ESLint + typescript-eslint (Eli Manrique's standard), not oxlint: remove oxlint and its config, use `@repo/eslint-config` (which includes `noDeepRelativeImports`).
 - Scripts: `dev` (`nest start --watch`), `lint` (`eslint .`), `check-types` (`tsc --noEmit`); keep `test` (Vitest) and `test:e2e` (API e2e).
 - Default port in `src/main.ts` set to the app's assigned port.
 - `@/*` → `./src/*` in `tsconfig` `paths`; `nest build` rewrites the aliases in its output (verified 2026-12-11: the built app starts and serves).
