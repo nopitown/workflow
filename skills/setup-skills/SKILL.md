@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: Install or update the shared nopitown/workflow skills in the current repo and write its AGENTS.md Workflow, Verify and Proof sections. Use once per project and again to update, when asked to "set up skills", "update skills", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, sets up Playwright for web projects, and ends with a gaps report.
+description: Adopt an existing repo into the owner's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to "set up skills", "update skills", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, offers the owner's missing templates (hooks, commitlint, tests, Playwright, CI), and ends with a gaps report.
 ---
 
 # Setup skills
@@ -8,6 +8,8 @@ description: Install or update the shared nopitown/workflow skills in the curren
 Principle: the skills are generic and identical in every repo. Everything specific to this repo goes in its `AGENTS.md`. Never edit installed skill files to fit a repo; put the fact in `AGENTS.md` instead.
 
 Safe to rerun: every step updates in place.
+
+**Changes nothing beyond the skill folders, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md` without asking.** Hooks, configs, dependencies, CI and Playwright are offered (step 3 and step 6) and applied only after the owner agrees. New projects come from `new-project`, which runs this skill as its last step.
 
 ## 1. Install or update the skills
 
@@ -56,7 +58,7 @@ Run each Verify command once to confirm it works. Note any that fail.
 
 Playwright is the only browser tool for web testing. Do this step when the repo has a web framework or pages (Next, Remix, Astro, SvelteKit, Vite app, static HTML, ...). Skip it for libraries, CLIs and backends without pages, and say so in the report.
 
-Reuse what exists; never add a second script or config that does the same job. Tell the user what you added.
+**Ask first**: list what would be added (dependency, config, scripts, ignores) and apply only on yes; otherwise report it as a gap. Reuse what exists; never add a second script or config that does the same job. Tell the user what you added.
 
 1. **Dependency**: `@playwright/test` in `devDependencies`, installed with the repo's package manager (`npm i -D`, `pnpm add -D`, `yarn add -D`, `bun add -d`). If only the `playwright` library is present, add `@playwright/test` at the same version. Local install means runs use `node_modules`, with no download per run.
 2. **Browser**: Chromium only. Keep an existing install script (e.g. `playwright:install`) or add `"playwright:install": "playwright install chromium"`. CI uses `playwright install --with-deps chromium`; never `--with-deps` locally.
@@ -165,6 +167,8 @@ End with a report to the user:
 - Gaps, each with a one-line suggested fix. Check at least:
   - no tests, or test command fails
   - no type check / lint / build
+  - JS/TS repo whose git hooks do not run Prettier and ESLint on staged files, type-check before push, and commitlint on commit-msg (name which are missing, and whether hooks are installed in `.git/hooks`)
+  - commit history or CI not enforcing Conventional Commits
   - web project without Playwright set up (step 3), or setup that failed
   - backend files without a spec: services, controllers/routes, handlers, utils with no matching `*.spec.*` / `*.test.*` / `tests/**/test_*.py` (list them)
   - frontend components without a Vitest spec, and reusable/shared components without a Storybook story (list them)
@@ -174,4 +178,15 @@ End with a report to the user:
   - Verify commands that failed when run
   - anything assumed instead of confirmed
 
-Do not fix gaps unless asked; report them.
+## 7. Offer the owner's templates
+
+The owner's standard setup ships with the skills, in `.agents/skills/new-project/templates/` (see its `SKILL.md` and `stacks/*/OVERLAY.md`). For each gap a template covers, offer it with what it would change, and apply only the ones the owner accepts:
+
+- **Git hooks (JS/TS repos, lefthook)**: `lefthook.yml` with pre-commit Prettier `--write` and ESLint `--fix` on staged files (`stage_fixed: true`), commit-msg commitlint, pre-push type-check (`tsc --noEmit` or `turbo run check-types`) and tests; `prepare: lefthook install`. If the repo already uses husky, offer to add the missing checks there instead of switching.
+- **Commitlint**: `commitlint.config.mjs` with `@commitlint/config-conventional`.
+- **Lint**: ESLint with typescript-eslint (`packages/eslint-config/base.js`), including the no-deep-relative-imports rule. TSLint is deprecated: replace it, do not add it.
+- **Tests**: Vitest + Testing Library setup, pytest for Python, Playwright config (step 3), Storybook for shared components.
+- **CI**: `.github/workflows/ci.yml` running format check, lint, type check, tests, build and e2e, plus commitlint on PRs.
+- **Repo files**: `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.nvmrc`.
+
+Do not fix other gaps unless asked; report them.
