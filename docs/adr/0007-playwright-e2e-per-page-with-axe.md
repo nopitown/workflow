@@ -1,0 +1,3 @@
+# Playwright is the only browser tool: one e2e spec per page with an axe scan
+
+Web projects install `@playwright/test` locally (Chromium only, `--with-deps` only on CI), with `mobile` (390×844) and `desktop` (1440×900) projects and a `webServer` that reuses a running dev server on a unique port per app. Every page has an e2e spec that waits for hydration and runs `@axe-core/playwright`, failing on serious or critical violations; proof screenshots come from the same specs (`PROOF=1`), so tests and PR proof are one run. Local installs avoid a browser download per run, and one tool keeps agents from mixing screenshot scripts, MCP browsers and test runners.

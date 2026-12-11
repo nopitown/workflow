@@ -1,0 +1,3 @@
+# Git hooks with lefthook: Prettier, ESLint, type check, tests, commitlint
+
+Every JS/TS project uses lefthook: pre-commit runs Prettier and ESLint `--fix` on staged files (`stage_fixed: true`, one ESLint command per app root), commit-msg runs commitlint with `@commitlint/config-conventional`, and pre-push runs `turbo run check-types` and `test`. Agents never bypass hooks (`--no-verify`, `HUSKY=0`, `LEFTHOOK=0`); a rejected commit is fixed and retried. Existing repos that already use husky keep it and get the missing checks added instead of switching. (The reasons lefthook was picked over husky + lint-staged were not recorded at the time.)

@@ -1,0 +1,3 @@
+# Matt Pocock's skills are installed from upstream, never copied
+
+`grill-me`, `grilling`, `prototype`, `domain-modeling`, `codebase-design` and `improve-codebase-architecture` are installed by name from `mattpocock/skills` and pinned in `skills-lock.json`; they are never copied into `skills/` or edited. Eli Manrique's preferences that differ from them (prototypes with at least 3 options in tabs, one grilling question at a time in this repo) are written as overrides in the `workflow` skill or `AGENTS.md`, so upstream updates still apply with `npx skills update -p -y`. `grilling` is always installed because `grill-me` and `improve-codebase-architecture` call it.
