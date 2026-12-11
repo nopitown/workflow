@@ -1,0 +1,7 @@
+proof/
+test-results/
+playwright-report/
+storybook-static/
+.turbo/
+.venv/
+__pycache__/

@@ -1,0 +1,4 @@
+/* Top of the app's global stylesheet (replace its `@import "tailwindcss";` line). */
+@import '@ui-sdk/core/layer.css';
+@import 'tailwindcss';
+@import '@ui-sdk/core/web.css' layer(components);
