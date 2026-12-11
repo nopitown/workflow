@@ -109,7 +109,7 @@ Requirements:
     scripts:
       setup: |
         npm ci            # from the lockfile: pnpm install --frozen-lockfile, bun install --frozen-lockfile, yarn install --immutable
-        uv sync --directory apps/<python-app>   # only with a Python app; Python-only repo: just `uv sync`
+        uv sync --locked --directory apps/<python-app>   # only with a Python app; Python-only repo: just `uv sync --locked`
     defaultTabs:
       - title: Dev Server
         command: npm run dev   # turbo dev through the root script; Python-only: uv run ...
@@ -160,16 +160,20 @@ Requirements:
 ## 4. Install, hooks, skills
 
 ```sh
-npm install                       # npm 11+ may block install scripts; `prepare` still runs lefthook install
+npm install                       # the ONE install after scaffolding; npm 11+ may block install scripts, `prepare` still runs lefthook install
+git add package-lock.json         # commit this lockfile with the scaffold
+npm ci                            # from here on: must leave `git status --porcelain` empty
 npx lefthook install              # if .git/hooks lacks pre-commit, commit-msg, pre-push
 npm run playwright:install -w <app>
 ```
+
+**Lockfile rule** (ADR 0010): the lockfile the generators leave behind is not final (npm rewrote it on the next install, e.g. adding `"peer": true`, seen 2026-12-11). Run `npm install` exactly once after the last scaffolding step, commit that `package-lock.json`, and use `npm ci` everywhere else: the checklist, CI, `orca.yaml` setup, fresh clones. `npm install <pkg>` runs again only when a dependency is added or changed, and its lockfile change is committed with it. Other package managers: `pnpm install --frozen-lockfile`, `bun install --frozen-lockfile`, `yarn install --immutable`, `uv sync --locked`.
 
 Run the `setup-skills` skill (skills into `.agents/skills/` with the `.claude/skills` symlink, + `AGENTS.md` Workflow/Verify/Proof).
 
 ## 5. Verification checklist (all must pass; fix the setup, never the check)
 
-- [ ] `npm install` clean, hooks present in `.git/hooks`
+- [ ] `npm ci` exits 0 and `git status --porcelain` is empty right after it (the committed lockfile is final); hooks present in `.git/hooks`
 - [ ] `npm run format && npm run format:check`
 - [ ] `npx turbo run lint check-types test build`: covers every app, `packages/ui` (lint, types, specs) and `apps/storybook` (its `build` is the Storybook build)
 - [ ] each web app's built CSS contains a class used only in `packages/ui` (proves `@source`); `storybook-static/index.json` lists the `packages/ui` stories
