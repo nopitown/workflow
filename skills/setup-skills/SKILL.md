@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: Adopt an existing repo into the owner's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to "set up skills", "update skills", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, offers the owner's missing standard setup (hooks, commitlint, lint and a11y, aliases, tests, Playwright, CI), and ends with a gaps report.
+description: "Adopt an existing repo into the owner's workflow: install or update the shared nopitown/workflow skills and write its AGENTS.md Workflow, Verify and Proof sections. Use once per existing project and again to update (new projects use new-project, which ends here), when asked to \"set up skills\", \"update skills\", \"configurar skills\", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, offers the owner's missing standard setup (hooks, commitlint, lint and a11y, aliases, tests, Playwright, CI), and ends with a gaps report."
 ---
 
 # Setup skills
