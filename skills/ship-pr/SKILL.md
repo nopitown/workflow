@@ -47,7 +47,7 @@ No user-visible change: say so in the PR instead of capturing.
 
 ## 5. Commit
 
-Commit messages use Conventional Commits (`type(scope): summary`, e.g. `feat(cart): add empty state`, `fix(auth): handle expired token`; types: feat, fix, refactor, test, docs, style, perf, build, ci, chore). Never skip git hooks (lefthook, husky, pre-commit, ...): no `--no-verify`, `-n`, `HUSKY=0`, `LEFTHOOK=0` or similar. If a hook fails, fix the cause and commit again.
+Commit messages use Conventional Commits (`type(scope): summary`, e.g. `feat(cart): add empty state`, `fix(auth): handle expired token`; types: feat, fix, refactor, test, docs, style, perf, build, ci, chore). Never skip git hooks (lefthook, husky, pre-commit, ...): no `--no-verify`, `-n`, `HUSKY=0`, `LEFTHOOK=0` or similar. If lefthook, husky or commitlint rejects a commit, read the failure, fix the cause (lint, format, types, tests, message format) and retry; repeat until it passes. If the fix needs changes outside the task's scope, stop and report instead.
 
 Small, focused commits with clear messages. Never commit proof files, secrets or `.env` files unless the repo says to.
 

@@ -108,7 +108,7 @@ Create `AGENTS.md` if missing. Keep every existing line. Own only the content be
 - `domain-modeling`: record agreed decisions as ADRs in `<decisions dir, e.g. docs/adr/>` and terms in `GLOSSARY.md`.
 - `codebase-design` / `improve-codebase-architecture`: when the owner asks for a refactor or an architecture review.
 - `verify` before claiming done; `ship-pr` for "code review and send PR".
-- Commits: Conventional Commits (`feat(scope): ...`, `fix: ...`). Never skip git hooks (no `--no-verify`, `HUSKY=0`, `LEFTHOOK=0`); if a hook fails, fix the cause.
+- Commits: Conventional Commits (`feat(scope): ...`, `fix: ...`). Never bypass or disable git hooks (no `--no-verify`, `HUSKY=0`, `LEFTHOOK=0`); if a hook or commitlint rejects a commit, fix the cause and retry until it passes, or stop and report if the fix is out of scope.
 - `grill-me` and `improve-codebase-architecture` only run when named explicitly, e.g. `/grill-me` or "use grill-me".
 - Diagrams: the owner learns best from diagrams. When explaining a plan, architecture, flow or how something works, include one (`mermaid` in markdown, PRs and ADRs; an inline visual in chat when supported). PRs that change a flow include a small diagram of it.
 <!-- workflow:workflow:end -->
