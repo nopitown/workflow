@@ -234,6 +234,8 @@ for s in $(ls skills); do diff -rq "skills/$s" ".agents/skills/$s"; done   # no 
 
 A skill deleted from `skills/` is not removed by the refresh: delete `.agents/skills/<name>` too. Update the upstream skills with `npx skills update -p -y`.
 
+`skills-lock.json` records a local source as a path relative to the repo root; the CLI does so even when given an absolute path (seen 2026-12-11). Here it is `.`, so the refresh above keeps working after this repo moves (checked in a clone elsewhere: exit 0, lock unchanged). A project installed from this checkout records a path like `../workflow`. When either repo moves, its refresh fails with `SKILLS_LOCAL_PATH_NOT_FOUND`: re-point it from the project root with `npx skills add <new path to this repo> --skill '*' -a codex -y` and commit the rewritten lock (`setup-skills` does this when it finds the path missing).
+
 Verified 2026-12-11: `claude -p` and `codex exec` started in this repo list the skills (Claude lists `grill-me` and `improve-codebase-architecture` only as slash commands because they set `disable-model-invocation`), and a one-line change request was answered with a brain-dump request and questions instead of edits.
 
 ## Layout

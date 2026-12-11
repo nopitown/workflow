@@ -18,6 +18,7 @@ Layout: **one real folder, `.agents/skills/`** (Codex and Grok read it directly;
 Needs Node.js 22.20+. **First check where the skills already come from**: if `skills-lock.json` exists, read the `source` and `sourceType` of the `workflow` skill.
 
 - `sourceType: "local"` (a path such as `.` or `../workflow`, relative to the repo root): Eli Manrique is working from a local checkout. Refresh from that same path, never from GitHub: `npx skills add <source> --skill '*' -a codex -y` (verified 2026-12-11: the lock keeps the local source after the refresh). Skip `npx skills update -p -y` for these skills.
+  - **The recorded path no longer exists** (the source checkout or this repo moved; `test -d <source>` fails, and the refresh fails with `SKILLS_LOCAL_PATH_NOT_FOUND`): ask Eli Manrique where the checkout is now, then run `npx skills add <new path> --skill '*' -a codex -y`. That rewrites `source` in the lock; commit the lock change. The CLI always records the path relative to the repo root, even when given an absolute path (seen 2026-12-11), so a lock cannot be made move-proof; re-pointing is the fix.
 - `sourceType: "github"` or no lock yet: use the commands below.
 - Skills already installed and current (same source, nothing to update): skip reinstalling and go on to the next steps.
 
