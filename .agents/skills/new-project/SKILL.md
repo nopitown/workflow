@@ -173,6 +173,13 @@ Run the `setup-skills` skill (skills into `.agents/skills/` with the `.claude/sk
 
 ## 5. Verification checklist (all must pass; fix the setup, never the check)
 
+**Run every line for real, now, in this project.** A nested or earlier run does not count, and neither does reasoning that it "should" pass (seen 2026-12-11: an agent reported "all passed" without running the checks; two of them failed). For each line:
+
+- Run its command(s) as written. Never append `|| true`, `; true`, `2>/dev/null`, `| tail` without `set -o pipefail`, or anything else that hides a failure or its output.
+- Record the exit code and the last relevant lines of output (or the failing lines).
+- A failing line is fixed in the setup and the whole line re-run; it is never skipped, softened or marked "expected".
+- A line that cannot run (missing tool, no network) is reported as **not run** with the reason, never as passed.
+
 - [ ] `npm ci` exits 0 and `git status --porcelain` is empty right after it (the committed lockfile is final); hooks present in `.git/hooks`
 - [ ] `npm run format && npm run format:check`
 - [ ] `npx turbo run lint check-types test build`: covers every app, `packages/ui` (lint, types, specs) and `apps/storybook` (its `build` is the Storybook build)
@@ -193,4 +200,6 @@ Run the `setup-skills` skill (skills into `.agents/skills/` with the `.claude/sk
 
 ## 6. Report
 
-Layout diagram with apps, ports and commands; result of each checklist item with proof paths; any requirement that needed a workaround (with the reason), so this skill can be updated in `nopitown/workflow`.
+- Layout diagram with apps, ports and commands.
+- **A table with one row per checklist line**: the command actually run, its exit code, and a short output excerpt (or the proof path). "Passed", "all green" or a checkmark without that evidence is not allowed; a row with no command run says **not run** and why.
+- Any requirement that needed a workaround (with the reason), so this skill can be updated in `nopitown/workflow`.
