@@ -31,6 +31,8 @@ If the work settled a design decision or introduced/changed a domain term, recor
 
 Follow the `verify` skill: run every command in `## Verify`, fix failures, re-run until green. A failure that also happens on the base branch is reported, not hidden.
 
+Web projects: the **full** Playwright e2e suite (all specs, both viewports) must pass before opening the PR, not just the affected specs. Every page added or changed in the diff has an up-to-date spec; a removed page has its spec deleted.
+
 ## 4. Capture proof
 
 For any user-visible change, follow `## Proof` in `AGENTS.md`:
