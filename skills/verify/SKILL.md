@@ -113,7 +113,7 @@ Run every command in `## Verify` (typecheck, lint, tests, build, full e2e suite 
 
 End with a short verification report:
 
-- Commands run, each with pass/fail (and test counts when available).
+- Commands run, each with its exit code and a short output excerpt (and test counts when available). Never send their output to `/dev/null`; a command that could not run says **not run** and why.
 - Tests added (unit/component/e2e), and that each was seen failing first; files touched that still have no spec.
 - E2E specs added, updated or deleted, and the full e2e result.
 - Impact map (diagram + table), the affected specs run, and any untested usage.

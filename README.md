@@ -108,9 +108,9 @@ It asks what you are building (one question at a time), recommends a stack (Next
 - CI running format, lint, types, tests, build and e2e;
 - a `.gitignore` built from the generators' files plus gitignore.io stack entries and Eli Manrique's required entries, and an `.env.example` per app (names only). OS and editor files (`.DS_Store`, `.idea/`, `.vscode/` settings) belong in your global `~/.config/git/ignore`, not in repos;
 - Orca worktree setup: a `.worktreeinclude` copying the gitignored env files into each new worktree, and an `orca.yaml` whose setup installs dependencies from the lockfile and opens a Dev Server tab;
-- a `package-lock.json` committed after exactly one `npm install`; everything after that (checklist, CI, `orca.yaml`, fresh clones) uses `npm ci` ([ADR 0010](docs/adr/0010-lockfile-one-install-then-ci.md));
+- a `package-lock.json` committed after exactly one `npm install`; everything after that (checklist, CI, `orca.yaml`, fresh clones) uses `npm ci`, and a lockfile is never deleted to make an install pass ([ADR 0010](docs/adr/0010-lockfile-one-install-then-ci.md));
 - `setup-skills` already run, and a first commit that passed every hook;
-- a report with one row per verification line: the command run, its exit code and an output excerpt (no "all passed" without evidence).
+- a report with one row per verification line: the command run, its real exit code and an output excerpt (output is never sent to `/dev/null`), or "not run" / "not applicable" with the reason; no dash, no substituted check, no "all passed" without evidence.
 
 Run inside a repo that already has commits or the skills installed, it continues in place: no new `git init`, no overwritten files, and skills refreshed from the source they were installed from.
 

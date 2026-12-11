@@ -41,7 +41,7 @@
       "sourceType": "github"
     },
     "new-project": {
-      "computedHash": "d28a9a920d1ae7b5166c8492fc30afc8461cfead27a5cf6305944f0b004c862b",
+      "computedHash": "6ea10cc9710b3fffd8ccf270cd20b729ee65747049490a2ab65508e95559c5c1",
       "source": ".",
       "sourceType": "local"
     },
@@ -63,7 +63,7 @@
       "sourceType": "local"
     },
     "verify": {
-      "computedHash": "834a3cd184fb2f4ee6bf97f45012e8c565bb4f3b371abe795d001d78b9bba4fa",
+      "computedHash": "40760f04e4ecb99af87f5bd887e30b13b1f67cb11abdc01b8aa6be5f1969f865",
       "source": ".",
       "sourceType": "local"
     },
