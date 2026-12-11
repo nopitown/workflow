@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Create a new project from scratch with Eli Manrique's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, asks for version preferences, runs the official generators (latest unless a version was asked for; create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to Eli Manrique's requirements (hooks, commitlint, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
+description: Create a new project from scratch with Eli Manrique's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, asks for version preferences, runs the official generators (latest unless a version was asked for; create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to Eli Manrique's requirements (hooks, commitlint, Orca worktree setup, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
 ---
 
 # New project
@@ -75,6 +75,21 @@ Requirements:
   ```
 
   Then make sure these are ignored: `.env` and `.env.*` except `.env.example` (`!.env.example`), `.turbo/`, `coverage/`, `dist/`, `build/` and each framework's output (`.next/`, `.output/`), `playwright-report/`, `test-results/`, `storybook-static/`, `proof/`, `.venv/`, `__pycache__/`. Remove duplicate lines (keep the first occurrence and negations after the pattern they negate). OS and editor files (`.DS_Store`, `.idea/`) belong in Eli Manrique's global `~/.config/git/ignore`, not in the repo.
+- **Orca worktree setup** (every project; Orca copies these into each new worktree and runs the setup there). Write both files from the project as built, not from a stored template:
+  - **`.worktreeinclude`** at the root: one gitignore-style pattern per line for the gitignored local env files each worktree needs. Single app: `.env`, `.env.local`. Monorepo: also the per-app files, as globs (`**/.env`, `**/.env.local`; `**/*.env` when apps use that naming). List only files the `.gitignore` step ignores: never `.env.example`, `.env.test` or anything tracked. Check each with `git check-ignore -v <file>`.
+  - **`orca.yaml`** at the root (exactly this name; Orca does not read `orca.yml`). Read the current schema first (Orca docs, or `orca agent-context --json` for the CLI side); on 2026-12-11 it was:
+
+    ```yaml
+    scripts:
+      setup: |
+        npm ci            # from the lockfile: pnpm install --frozen-lockfile, bun install --frozen-lockfile, yarn install --immutable
+        uv sync --directory apps/<python-app>   # only with a Python app; Python-only repo: just `uv sync`
+    defaultTabs:
+      - title: Dev Server
+        command: npm run dev   # turbo dev through the root script; Python-only: uv run ...
+    ```
+
+    `scripts.setup` installs dependencies with the detected package manager and stacks, from the lockfile, never `npm install`. Add one-time needs only when a fresh worktree lacks them, e.g. `npx playwright install chromium` (it skips browsers already in the shared cache, so it is cheap to keep). Default to installing in setup. `worktree.sharedDirectories: [node_modules]` (share one `node_modules` across worktrees) is an option only on request: it breaks when branches have different dependencies, and only gitignored directories can be shared.
 - **AGENTS.md** top section: what the project is, the layout diagram, the domain-organization rule, for frontend apps a pointer to the workflow skill's FRONTEND.md plus the repo specifics it needs (token file, typography variants, image dir, breakpoints), how to run tasks for one app (`npx turbo run <task> --filter=<app>`). `CLAUDE.md` contains `@AGENTS.md`. `setup-skills` adds the managed sections.
 
 ## 2. Stack layer (each app in `apps/<app>`)
@@ -127,6 +142,9 @@ Run the `setup-skills` skill (skills + `AGENTS.md` Workflow/Verify/Proof).
 - [ ] `git status --porcelain` is empty after install, build, tests, e2e and Storybook build (every generated file is either committed or ignored)
 - [ ] `.nvmrc` exists at the root and `nvm use` (or `fnm use`) picks the agreed Node version; versions in `package.json` match what was agreed in step 0
 - [ ] `git check-ignore .env` matches and `git check-ignore .env.example` does not
+- [ ] `.worktreeinclude` and `orca.yaml` exist at the root; every `.worktreeinclude` pattern only matches gitignored files (create the env files, run `git check-ignore -v` on each)
+- [ ] `orca.yaml` parses as YAML (`ruby -ryaml -e 'YAML.load_file("orca.yaml")'` or any YAML parser; `orca vm env doctor` reports a broken file as "No setup script is configured", so do not rely on it for parsing)
+- [ ] the setup command succeeds on a fresh clone: `git clone . /tmp/<name>-fresh && orca vm env doctor --path /tmp/<name>-fresh --run-setup` shows `setup.run` passing ("Setup script ran and exited 0"), then delete the clone
 
 ## 6. Report
 
