@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: Install or update the shared nopitown/workflow skills in the current repo and write its AGENTS.md Verify and Proof sections. Use once per project and again to update, when asked to "set up skills", "update skills", "setup workflow", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, and ends with a gaps report.
+description: Install or update the shared nopitown/workflow skills in the current repo and write its AGENTS.md Workflow, Verify and Proof sections. Use once per project and again to update, when asked to "set up skills", "update skills", "setup workflow", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, and ends with a gaps report.
 ---
 
 # Setup skills
@@ -47,15 +47,26 @@ Find facts; do not guess. Record the exact command for each item, or "none".
 - **Dev server**: command and port (from scripts, framework config or `.env.example`).
 - **CI**: `.github/workflows/*` (or other CI config): which of the above it runs, on which events.
 - **Viewports**: any required breakpoints in design tokens, Tailwind config, Playwright projects or docs. 390px and 1440px are always required.
+- **Decisions**: existing ADR folder (`docs/adr/`, `docs/decisions/`, `adr/`, ...) and `GLOSSARY.md`. If none exists, use `docs/adr/` (the `domain-modeling` default); do not create it until the first ADR.
 - **Repo rules**: existing `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, PR template, push/approval rules.
 
 Run each Verify command once to confirm it works. Note any that fail.
 
 ## 3. Write AGENTS.md managed sections
 
-Create `AGENTS.md` if missing. Keep every existing line. Own only the content between these markers; replace it on rerun. If a hand-written `## Verify` or `## Proof` section already exists without markers, keep its content, merge it into the managed section, and tell the user.
+Create `AGENTS.md` if missing. Keep every existing line. Own only the content between these markers; replace it on rerun. If a hand-written `## Workflow`, `## Verify` or `## Proof` section already exists without markers, keep its content, merge it into the managed section, and tell the user.
 
 ```markdown
+## Workflow
+<!-- workflow:workflow:start (managed by setup-skills) -->
+- `grill-me`: only for unclear or large requests, or when the owner asks. Small, clear changes go straight to work.
+- `prototype`: answer a UI or logic question with throwaway code before building the real thing.
+- `domain-modeling`: record agreed decisions as ADRs in `<decisions dir, e.g. docs/adr/>` and terms in `GLOSSARY.md`.
+- `codebase-design` / `improve-codebase-architecture`: when the owner asks for a refactor or an architecture review.
+- `verify` before claiming done; `ship-pr` for "code review and send PR".
+- `grill-me` and `improve-codebase-architecture` only run when named explicitly, e.g. `/grill-me` or "use grill-me".
+<!-- workflow:workflow:end -->
+
 ## Verify
 <!-- workflow:verify:start (managed by setup-skills; edit freely, rerun keeps what still exists) -->
 Run all before claiming done:
