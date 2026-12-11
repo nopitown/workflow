@@ -155,6 +155,22 @@ flowchart LR
 skills/<name>/SKILL.md      # one folder per skill, frontmatter: name + description
 skills/new-project/stacks/  # per-stack commands and requirements
 skills/workflow/FRONTEND.md # frontend rules used by workflow and verify
+.agents/skills/             # installed copy this repo's own agents use (never edit)
+.claude/skills              # symlink to .agents/skills for Claude Code
+docs/adr/                   # why the skills are the way they are
+AGENTS.md                   # rules for changing this repo (CLAUDE.md imports it)
 ```
 
 Add a skill by creating a folder with a `SKILL.md`; keep it generic, express setup as commands + requirements, and push repo-specific facts into `AGENTS.md`.
+
+## Working on this repo
+
+This repo uses its own skills. Agents started here read `AGENTS.md`: every change request is questioned first with `grilling` (one question at a time, each with a recommendation; a brain dump first for one-line larger requests), proposals come with a mermaid diagram, and agreed changes are verified in a scratch repo, committed with Conventional Commits and never pushed. Decisions are recorded in [`docs/adr/`](docs/adr/).
+
+Edit `skills/`, never `.agents/skills/`. After editing, refresh the installed copy and commit it with the change:
+
+```sh
+npx skills add ./ --skill '*' -a codex -y
+```
+
+Verified 2026-12-11: `claude -p` and `codex exec` started in this repo list the skills (Claude lists `grill-me` and `improve-codebase-architecture` only as slash commands because they set `disable-model-invocation`), and a one-line change request was answered with a brain-dump request and questions instead of edits.
