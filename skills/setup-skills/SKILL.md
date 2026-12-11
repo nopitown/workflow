@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: Install or update the shared nopitown/workflow skills in the current repo and write its AGENTS.md Workflow, Verify and Proof sections. Use once per project and again to update, when asked to "set up skills", "update skills", "setup workflow", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, sets up Playwright for web projects, and ends with a gaps report.
+description: Install or update the shared nopitown/workflow skills in the current repo and write its AGENTS.md Workflow, Verify and Proof sections. Use once per project and again to update, when asked to "set up skills", "update skills", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, sets up Playwright for web projects, and ends with a gaps report.
 ---
 
 # Setup skills
