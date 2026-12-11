@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Create a new project from scratch with Eli Manrique's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, runs the official generators at their latest versions (create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to Eli Manrique's requirements (hooks, commitlint, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
+description: Create a new project from scratch with Eli Manrique's standard setup. Use when asked to "start/create/scaffold/bootstrap a new project, app, site, API or service", "nuevo proyecto", "crear un proyecto", "arrancar una app". Asks what is being built and which stack, asks for version preferences, runs the official generators (latest unless a version was asked for; create-turbo, create-next-app, TanStack CLI, Nest CLI, uv), configures them to Eli Manrique's requirements (hooks, commitlint, tests, Playwright, Storybook, Tailwind v4 + ui-sdk, a11y, CI), runs setup-skills, and proves the first run works.
 ---
 
 # New project
@@ -39,9 +39,10 @@ Never scaffold before Eli Manrique confirms.
    | Data/AI service | Python (uv + FastAPI) | Python ecosystem, fast typed APIs |
    | Internal tool | TanStack Start | quick full-stack, small surface |
 
-3. **Confirm the plan** with a mermaid diagram of `apps/*` and `packages/*`, each app's stack and port.
+3. **Versions**: ask whether there is a preference for the Node version or any framework/tool version (e.g. "Next 15", "Node 22"). Recommended: latest of every framework and tool, current Node LTS. Never pick a version silently: ask even when the default is obvious, and use what is answered (pin the generator, e.g. `create-next-app@15`, instead of `@latest`).
+4. **Confirm the plan** with a mermaid diagram of `apps/*` and `packages/*`, each app's stack, port, and the versions agreed in step 3.
 
-Defaults unless Eli Manrique says otherwise: Turborepo monorepo even for one app, npm workspaces, current Node LTS in `.nvmrc`. Ports: web 3000+, Nest 4000+, Python 8000+, unique per app (parallel e2e runs must never reuse another app's server).
+Defaults unless Eli Manrique says otherwise: Turborepo monorepo even for one app, npm workspaces, current Node LTS in `.nvmrc`, frameworks and tools at their latest version. Ports: web 3000+, Nest 4000+, Python 8000+, unique per app (parallel e2e runs must never reuse another app's server).
 
 ## 1. Base layer (repo root)
 
@@ -66,7 +67,7 @@ Requirements:
   - Hooks are never bypassed; a failure is fixed and the commit retried.
 - **commitlint**: extends `@commitlint/config-conventional`.
 - **CI** (GitHub Actions): Node from `.nvmrc` with npm cache, `npm ci`, commitlint over the PR's commits, `format:check`, `turbo run lint check-types test build`, `playwright install --with-deps chromium`, `test:e2e`, upload the Playwright report on failure. Add `astral-sh/setup-uv` when there is a Python app.
-- **Repo files**: `.editorconfig`, `.nvmrc`.
+- **Repo files**: `.editorconfig`, and `.nvmrc` at the root with the agreed Node version (major only, e.g. `24`). Every JS/TS project has one; `package.json` `engines.node` matches it, and CI reads it with `node-version-file: .nvmrc`.
 - **`.gitignore`** (commands, not a stored file): keep what the generators created, then append the stack entries from gitignore.io for the stacks actually used (valid names on 2026-12-11 include `node`, `python`, `nextjs`, `react`, `storybookjs`, `turbo`; check `curl -sL https://www.toptal.com/developers/gitignore/api/list`):
 
   ```sh
@@ -124,6 +125,7 @@ Run the `setup-skills` skill (skills + `AGENTS.md` Workflow/Verify/Proof).
 - [ ] a bad commit message is rejected by commitlint; `git commit -m "chore: scaffold <name>"` passes all hooks
 - [ ] `npx lefthook run pre-push` passes
 - [ ] `git status --porcelain` is empty after install, build, tests, e2e and Storybook build (every generated file is either committed or ignored)
+- [ ] `.nvmrc` exists at the root and `nvm use` (or `fnm use`) picks the agreed Node version; versions in `package.json` match what was agreed in step 0
 - [ ] `git check-ignore .env` matches and `git check-ignore .env.example` does not
 
 ## 6. Report
