@@ -39,7 +39,9 @@ It asks what you are building (one question at a time), recommends a stack (Next
 
 - a Turborepo monorepo (`apps/*`, `packages/*`) with npm workspaces, even for one app, and a root `.nvmrc` (every JS/TS project has one; CI reads it);
 - lefthook (Prettier + ESLint on staged files, commitlint on commit-msg, type-check and tests on pre-push), Conventional Commits enforced locally and in CI;
-- per app: `@/` aliases, domain folders, Vitest (or pytest), and for UI apps Tailwind v4, `@ui-sdk/react`, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), jsx-a11y strict, Storybook, an `asset:add` script;
+- shared packages: `packages/typescript-config` (base, react, nextjs, node) and `packages/eslint-config` (base, react, next, node: typescript-eslint, jsx-a11y strict, no `../../` imports, Prettier compat), extended by every app and package;
+- when there is a UI, from day one: `packages/ui` (foundation components as atoms/molecules/organisms on `@ui-sdk/react`, each with a Vitest spec and a story, imported per component as `@repo/ui/atoms/button`), `packages/tailwind-config` (CSS-first Tailwind v4: ui-sdk layers, `@theme` tokens, `@source` for the ui package) and a standalone `apps/storybook` that collects the ui stories;
+- per app: `@/` aliases, domain folders (domain components only), Vitest (or pytest), and for UI apps Tailwind v4 through the shared stylesheet, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), an `asset:add` script;
 - CI running format, lint, types, tests, build and e2e;
 - a `.gitignore` built from the generators' files plus gitignore.io stack entries and Eli Manrique's required entries, and an `.env.example` per app (names only). OS and editor files (`.DS_Store`, `.idea/`, `.vscode/` settings) belong in your global `~/.config/git/ignore`, not in repos;
 - Orca worktree setup: a `.worktreeinclude` copying the gitignored env files into each new worktree, and an `orca.yaml` whose setup installs dependencies from the lockfile and opens a Dev Server tab;
@@ -90,7 +92,7 @@ Eli Manrique's preferences it carries (also written into each repo's `AGENTS.md`
 - **Prototypes**: at least 3 options in one page with tabs (overrides the upstream `prototype` skill, which is not edited).
 - **Code organization**: by domain; shared code only once two domains use it; no speculative abstractions; `@/` imports, never `../../`.
 - **Tests**: every backend file and every component has a spec; reusable components have stories; every page has a Playwright e2e spec with an axe scan; proof screenshots come from those specs; full suite before a PR.
-- **Frontend**: [FRONTEND.md](skills/workflow/FRONTEND.md): ui-sdk first, atomic foundation UI, typography variants, no `useEffect`, server components with client islands, accessibility, image rules.
+- **Frontend**: [FRONTEND.md](skills/workflow/FRONTEND.md): ui-sdk first, atomic foundation UI in `packages/ui`, typography variants, no `useEffect`, server components with client islands, accessibility, image rules.
 - **Regression impact**: before shipping, map changed symbols to usages, pages and tests (diagram + table) and run those specs.
 - **Versions**: ask before choosing Node or framework versions; default to latest and Node LTS. Every JS/TS repo has an `.nvmrc`.
 - **Commits**: Conventional Commits; hooks are never bypassed: fix the failure and retry.
