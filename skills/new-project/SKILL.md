@@ -179,6 +179,7 @@ Run the `setup-skills` skill (skills into `.agents/skills/` with the `.claude/sk
 - [ ] a bad commit message is rejected by commitlint; `git commit -m "chore: scaffold <name>"` passes all hooks
 - [ ] `npx lefthook run pre-push` passes
 - [ ] `git status --porcelain` is empty after install, build, tests, e2e and Storybook build (every generated file is either committed or ignored)
+- [ ] TanStack Start apps (regression, 2026-12-11): `npx turbo run check-types --filter=<app> --force`, then `npx turbo run build --filter=<app> --force`, then `npx turbo run build check-types --force` each leave `git status --porcelain` empty, and `grep -c 'interface Register' apps/<app>/src/routeTree.gen.ts` prints 1
 - [ ] `.nvmrc` exists at the root and `nvm use` (or `fnm use`) picks the agreed Node version; versions in `package.json` match what was agreed in step 0
 - [ ] skills live only in `.agents/skills/`; `.claude/skills` is a committed symlink to `../.agents/skills` (`git ls-files -s .claude/skills` shows mode `120000`); there is no `.grok/skills/`
 - [ ] `git check-ignore .env` matches and `git check-ignore .env.example` does not
