@@ -1,15 +1,76 @@
 # workflow
 
-Eli Manrique's **project starter and agent workflow** for Claude Code, Codex and Grok. It does two things:
+Eli Manrique's agent skills for Claude Code, Codex and Grok.
 
-1. **Starts projects**: `new-project` scaffolds a repo with the official generators and configures it to Eli Manrique's standards (Turborepo, lefthook + commitlint, ESLint/Prettier, Vitest, Playwright + axe, Storybook, Tailwind v4 + `@ui-sdk/react`, CI).
-2. **Runs the work**: `workflow` and the skills around it decide how every change is clarified, built, tested, proven, shipped and recorded.
+## What is in this repo
+
+Two different things live here:
+
+1. **Reusable skills for my projects** (the product): the skills in [`skills/`](skills/) that other repos install. They start new projects and run the daily work in any repo.
+2. **Maintaining this repo**: how the repo changes itself. Changes to the skills are not made by hand: an agent opened here uses this repo's own installed skills to question, make and verify them.
+
+```mermaid
+flowchart LR
+  SRC["skills/<br/>source of the reusable skills"]
+  UP["mattpocock/skills<br/>(GitHub)"]
+
+  subgraph P1["Part 1: Reusable skills for my projects"]
+    OTHER["Other projects<br/>.agents/skills + .claude/skills symlink"]
+  end
+
+  subgraph P2["Part 2: Maintaining this repo"]
+    HERE[".agents/skills here<br/>(installed copy, never edit)"]
+    AG["Agent in this repo<br/>AGENTS.md rules + docs/adr"]
+  end
+
+  SRC -- "npx skills add nopitown/workflow" --> OTHER
+  UP -- "installed by setup-skills" --> OTHER
+  SRC -- "npx skills add ./ (refresh)" --> HERE
+  UP --> HERE
+  HERE --> AG
+  AG -- "edits after grilling + verification" --> SRC
+```
+
+| | Part 1: Reusable skills | Part 2: Maintaining this repo |
+|---|---|---|
+| Who uses it | Agents in your other projects | Agents opened in this repo |
+| What you do | Install, then just ask for work | Ask an agent for a change to the skills |
+| Source of truth | `skills/` (pushed to GitHub) | `skills/` (edited here), `AGENTS.md`, `docs/adr/` |
+| Installed copy | `.agents/skills/` in each project | `.agents/skills/` in this repo |
+
+---
+
+# Part 1: Reusable skills for my projects
 
 ## Principles
 
 - **Generic skills, repo facts in `AGENTS.md`.** Skills are identical in every repo. Commands, ports, viewports, token files and rules specific to one repo live in its `AGENTS.md` (`CLAUDE.md` contains `@AGENTS.md`).
 - **Commands and requirements, not template files.** Config files go stale. Skills run official generators at `@latest` (after asking whether you prefer a specific version), read each tool's current docs, configure to stated requirements, and end with a verification checklist, so outdated steps fail loudly.
 - **Proof over claims.** Nothing is "done" without the repo's Verify commands, tests (failing first), Playwright e2e at 390 and 1440 px, and screenshots from the same run.
+
+## The skills
+
+| Skill | Use it for |
+|---|---|
+| [`new-project`](skills/new-project/SKILL.md) | Create a project from scratch: ask, scaffold with official generators, configure by layer ([stacks](skills/new-project/stacks/)), verify. |
+| [`setup-skills`](skills/setup-skills/SKILL.md) | Adopt an existing repo (and last step of `new-project`): install/update skills, write `AGENTS.md` sections, gaps report, offer missing setup. |
+| [`workflow`](skills/workflow/SKILL.md) | Entry point for any change/fix/build request: clarify, plan, build, impact, ship, record. |
+| [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first, spec per file/component/page, Playwright + axe at 390/1440, impact map, Verify commands, report what was not verified. |
+| [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review, verify, full e2e, proof, Conventional Commits, PR with Proof and Regression impact. |
+| [`add-asset`](skills/add-asset/SKILL.md) | Add an image or static asset at 2x its rendered size via one `asset:add` script. |
+
+### Upstream skills (installed, not copied)
+
+`setup-skills` also installs these from [mattpocock/skills](https://github.com/mattpocock/skills), pinned in `skills-lock.json`:
+
+| Skill | Why |
+|---|---|
+| `grill-me` | Interview Eli Manrique before starting, for unclear or large requests or when asked. Runs only when named (`/grill-me`). |
+| `grilling` | The interview itself; `grill-me` and `improve-codebase-architecture` call it. |
+| `prototype` | Throwaway code to settle a UI or logic question before building. |
+| `domain-modeling` | Record agreed decisions: ADRs and `GLOSSARY.md`. |
+| `codebase-design` | Deep-module vocabulary for designing and improving code. |
+| `improve-codebase-architecture` | Architecture review with refactor candidates. Runs only when named. |
 
 ## Two entry points
 
@@ -62,7 +123,7 @@ Then ask the agent to **run `setup-skills`**. It installs the upstream skills, s
 
 Commit `.agents/skills/`, the `.claude/skills` symlink, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`. In repos set up with the older layout (per-skill links in `.claude/skills/`, a `.grok/skills/` folder), `setup-skills` moves any real skills into `.agents/skills/` (asking on name clashes), replaces `.claude/skills/` with the symlink and removes `.grok/skills/`.
 
-## Update
+### Update a project
 
 Ask the agent to run `setup-skills` again in the repo. It reruns both `npx skills add ...` commands (new skills) and `npx skills update -p -y` (moves the pin in `skills-lock.json`), then refreshes the managed `AGENTS.md` sections without touching the rest of the file. For the global `new-project`: `npx skills update -g -y`.
 
@@ -101,31 +162,7 @@ Eli Manrique's preferences it carries (also written into each repo's `AGENTS.md`
 - **Commits**: Conventional Commits; hooks are never bypassed: fix the failure and retry.
 - **Diagrams**: plans, architecture and flows come with a mermaid diagram.
 
-## Skills
-
-| Skill | Use it for |
-|---|---|
-| [`new-project`](skills/new-project/SKILL.md) | Create a project from scratch: ask, scaffold with official generators, configure by layer ([stacks](skills/new-project/stacks/)), verify. |
-| [`setup-skills`](skills/setup-skills/SKILL.md) | Adopt an existing repo (and last step of `new-project`): install/update skills, write `AGENTS.md` sections, gaps report, offer missing setup. |
-| [`workflow`](skills/workflow/SKILL.md) | Entry point for any change/fix/build request: clarify, plan, build, impact, ship, record. |
-| [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first, spec per file/component/page, Playwright + axe at 390/1440, impact map, Verify commands, report what was not verified. |
-| [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review, verify, full e2e, proof, Conventional Commits, PR with Proof and Regression impact. |
-| [`add-asset`](skills/add-asset/SKILL.md) | Add an image or static asset at 2x its rendered size via one `asset:add` script. |
-
-## Upstream skills (installed, not copied)
-
-`setup-skills` also installs these from [mattpocock/skills](https://github.com/mattpocock/skills), pinned in `skills-lock.json`:
-
-| Skill | Why |
-|---|---|
-| `grill-me` | Interview Eli Manrique before starting, for unclear or large requests or when asked. Runs only when named (`/grill-me`). |
-| `grilling` | The interview itself; `grill-me` and `improve-codebase-architecture` call it. |
-| `prototype` | Throwaway code to settle a UI or logic question before building. |
-| `domain-modeling` | Record agreed decisions: ADRs and `GLOSSARY.md`. |
-| `codebase-design` | Deep-module vocabulary for designing and improving code. |
-| `improve-codebase-architecture` | Architecture review with refactor candidates. Runs only when named. |
-
-## Where skills are installed
+## Where skills are installed in a project
 
 One real folder per repo, `.agents/skills/`, installed by the [`skills` CLI](https://github.com/vercel-labs/skills) with `-a codex` (checked against v1.10.1), and one committed directory symlink for Claude Code:
 
@@ -149,28 +186,63 @@ flowchart LR
 
 **Assumed, not verified**: a live Grok session listing the skills from `.agents/skills/`, the global install paths used by `-g`, that `npx skills update -p -y` moves the pin forward (CLI docs), and that Grok honours `disable-model-invocation`.
 
-## Layout
+---
 
+# Part 2: Maintaining this repo
+
+**Changes to the reusable skills are not made by hand.** Open an agent (Claude Code, Codex, Grok) in this repo and ask for the change. It reads [`AGENTS.md`](AGENTS.md) and uses this repo's own installed skills to question, make and verify it.
+
+```mermaid
+flowchart TD
+  R["Eli asks for a change"] --> BD{"Larger request in one line?"}
+  BD -- yes --> D["Brain dump: vision, must have, don't want, open doubts"]
+  BD -- no --> G
+  D --> G["grilling / grill-me: one question at a time, each with a recommendation"]
+  G --> PB["Push back if it contradicts docs/adr or an existing rule"]
+  PB --> P["Proposal with a mermaid diagram"]
+  P --> OK{"Agreed?"}
+  OK -- no --> G
+  OK -- yes --> E["Edit skills/ + README, refresh .agents/skills"]
+  E --> V["Verify in a scratch repo"]
+  V --> A["ADR in docs/adr via domain-modeling"]
+  A --> C["Conventional commit, hooks never bypassed"]
+  C --> S["Stop: Eli reviews and pushes"]
 ```
-skills/<name>/SKILL.md      # one folder per skill, frontmatter: name + description
-skills/new-project/stacks/  # per-stack commands and requirements
-skills/workflow/FRONTEND.md # frontend rules used by workflow and verify
-.agents/skills/             # installed copy this repo's own agents use (never edit)
-.claude/skills              # symlink to .agents/skills for Claude Code
-docs/adr/                   # why the skills are the way they are
-AGENTS.md                   # rules for changing this repo (CLAUDE.md imports it)
-```
 
-Add a skill by creating a folder with a `SKILL.md`; keep it generic, express setup as commands + requirements, and push repo-specific facts into `AGENTS.md`.
+- **Questioned first.** Every request goes through `grilling` before any edit: what problem it solves, which rules or skills it conflicts with or duplicates, what it touches, whether it is a verified fact or an assumption, whether it belongs in a generic skill or one repo's `AGENTS.md`, and whether it can be a command plus a requirement instead of a stored file.
+- **Decisions are recorded** in [`docs/adr/`](docs/adr/) with `domain-modeling`; agents cite them when they push back.
+- **Never pushed by an agent.** Eli Manrique reviews the local commits and pushes.
 
-## Working on this repo
+## `skills/` vs `.agents/skills/`
 
-This repo uses its own skills. Agents started here read `AGENTS.md`: every change request is questioned first with `grilling` (one question at a time, each with a recommendation; a brain dump first for one-line larger requests), proposals come with a mermaid diagram, and agreed changes are verified in a scratch repo, committed with Conventional Commits and never pushed. Decisions are recorded in [`docs/adr/`](docs/adr/).
+| Folder | What it is | Edit it? |
+|---|---|---|
+| `skills/` | Source of the reusable skills; what other projects install | **Yes, always here** |
+| `.agents/skills/` | Installed copy the agents in this repo use (this repo's skills from the local checkout, plus upstream skills) | **Never**: overwritten on refresh, never reaches other repos |
+| `.claude/skills` | Symlink to `.agents/skills` for Claude Code | No |
 
-Edit `skills/`, never `.agents/skills/`. After editing, refresh the installed copy and commit it with the change:
+After editing `skills/`, refresh the installed copy and commit it with the change:
 
 ```sh
 npx skills add ./ --skill '*' -a codex -y
+for s in $(ls skills); do diff -rq "skills/$s" ".agents/skills/$s"; done   # no output = in sync
 ```
 
+A skill deleted from `skills/` is not removed by the refresh: delete `.agents/skills/<name>` too. Update the upstream skills with `npx skills update -p -y`.
+
 Verified 2026-12-11: `claude -p` and `codex exec` started in this repo list the skills (Claude lists `grill-me` and `improve-codebase-architecture` only as slash commands because they set `disable-model-invocation`), and a one-line change request was answered with a brain-dump request and questions instead of edits.
+
+## Layout
+
+```
+skills/<name>/SKILL.md      # Part 1 source: one folder per skill, frontmatter name + description
+skills/new-project/stacks/  # per-stack commands and requirements
+skills/workflow/FRONTEND.md # frontend rules used by workflow and verify
+.agents/skills/             # Part 2: installed copy this repo's agents use (never edit)
+.claude/skills              # Part 2: symlink to .agents/skills for Claude Code
+skills-lock.json            # pins the installed skills
+AGENTS.md                   # Part 2: rules for changing this repo (CLAUDE.md imports it)
+docs/adr/                   # Part 2: why the skills are the way they are
+```
+
+New skills go in `skills/<name>/SKILL.md`: generic, setup as commands + requirements, repo-specific facts in that repo's `AGENTS.md`. Ask an agent here to add them, as above.
