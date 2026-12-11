@@ -60,35 +60,9 @@ Playwright is the only browser tool for web testing. Do this step when the repo 
 
 **Ask first**: list what would be added (dependency, config, scripts, ignores) and apply only on yes; otherwise report it as a gap. Reuse what exists; never add a second script or config that does the same job. Tell the user what you added.
 
-1. **Dependency**: `@playwright/test` in `devDependencies`, installed with the repo's package manager (`npm i -D`, `pnpm add -D`, `yarn add -D`, `bun add -d`). If only the `playwright` library is present, add `@playwright/test` at the same version. Local install means runs use `node_modules`, with no download per run.
+1. **Dependency**: `@playwright/test@latest` (and `@axe-core/playwright@latest`) in `devDependencies`, installed with the repo's package manager (`npm i -D`, `pnpm add -D`, `yarn add -D`, `bun add -d`). If only the `playwright` library is present, add `@playwright/test` at the same version. Local install means runs use `node_modules`, with no download per run.
 2. **Browser**: Chromium only. Keep an existing install script (e.g. `playwright:install`) or add `"playwright:install": "playwright install chromium"`. CI uses `playwright install --with-deps chromium`; never `--with-deps` locally.
-3. **Config**: `playwright.config.ts` (extend the existing one if any) with at least:
-
-   ```ts
-   import { defineConfig, devices } from '@playwright/test';
-
-   const PORT = Number(process.env.PORT ?? <port>);
-
-   export default defineConfig({
-     testDir: './e2e',
-     fullyParallel: true,
-     forbidOnly: !!process.env.CI,
-     retries: process.env.CI ? 2 : 0,
-     use: {
-       baseURL: `http://localhost:${PORT}`,
-       trace: 'retain-on-failure',
-       screenshot: 'only-on-failure',
-       video: 'retain-on-failure',
-     },
-     projects: [
-       { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
-       { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
-     ],
-     webServer: { command: '<dev server cmd>', url: `http://localhost:${PORT}`, reuseExistingServer: true, timeout: 120_000 },
-   });
-   ```
-
-   Add a project per extra viewport the repo requires. Keep an existing test dir if there is one.
+3. **Config**: read the installed Playwright config docs, then make `playwright.config.*` (extend the existing one) meet the requirements in `new-project`'s frontend layer: Chromium only; projects `mobile` (390×844, touch) and `desktop` (1440×900), plus any viewport the repo requires; `fullyParallel`; trace, screenshot and video kept on failure; `webServer` on the app's dev command and port with `reuseExistingServer: true`. Keep an existing test dir. Page specs run an `@axe-core/playwright` scan (fail on serious/critical).
 4. **Scripts**: `"test:e2e": "playwright test"` (all specs, both viewports). One spec: `npm run test:e2e -- e2e/<page>.spec.ts` (pnpm/yarn/bun: `<pm> test:e2e e2e/<page>.spec.ts`); add `--project=mobile` or `--project=desktop` for one viewport.
 5. **Proof from specs**: existing screenshot scripts (e.g. `screenshots` taking a URL) stay for ad-hoc captures, but page proof comes from the e2e specs (see the `verify` skill), so tests and proof are one run.
 6. **Ignore**: `test-results/`, `playwright-report/`, `proof/` in `.gitignore`.
@@ -169,6 +143,9 @@ End with a report to the user:
   - no type check / lint / build
   - JS/TS repo whose git hooks do not run Prettier and ESLint on staged files, type-check before push, and commitlint on commit-msg (name which are missing, and whether hooks are installed in `.git/hooks`)
   - commit history or CI not enforcing Conventional Commits
+  - TypeScript without `@/` path aliases, or with `../../` imports (count them) and no lint rule against them
+  - UI code without `eslint-plugin-jsx-a11y`, or page specs without an axe scan
+  - foundation UI not organized as atoms/molecules/organisms, or built from scratch where `@ui-sdk/react` has a component (only when the repo uses ui-sdk)
   - web project without Playwright set up (step 3), or setup that failed
   - backend files without a spec: services, controllers/routes, handlers, utils with no matching `*.spec.*` / `*.test.*` / `tests/**/test_*.py` (list them)
   - frontend components without a Vitest spec, and reusable/shared components without a Storybook story (list them)
@@ -178,15 +155,16 @@ End with a report to the user:
   - Verify commands that failed when run
   - anything assumed instead of confirmed
 
-## 7. Offer the owner's templates
+## 7. Offer the owner's standard setup
 
-The owner's standard setup ships with the skills, in `.agents/skills/new-project/templates/` (see its `SKILL.md` and `stacks/*/OVERLAY.md`). For each gap a template covers, offer it with what it would change, and apply only the ones the owner accepts:
+The owner's standard setup is described as commands and requirements in the `new-project` skill (`SKILL.md` layers and `stacks/*.md`), not as files. For each gap it covers, offer the fix (what would change, which commands run), apply only what the owner accepts, read the tool's current docs before configuring, and install at `@latest`:
 
-- **Git hooks (JS/TS repos, lefthook)**: `lefthook.yml` with pre-commit Prettier `--write` and ESLint `--fix` on staged files (`stage_fixed: true`), commit-msg commitlint, pre-push type-check (`tsc --noEmit` or `turbo run check-types`) and tests; `prepare: lefthook install`. If the repo already uses husky, offer to add the missing checks there instead of switching.
-- **Commitlint**: `commitlint.config.mjs` with `@commitlint/config-conventional`.
-- **Lint**: ESLint with typescript-eslint (`packages/eslint-config/base.js`), including the no-deep-relative-imports rule. TSLint is deprecated: replace it, do not add it.
-- **Tests**: Vitest + Testing Library setup, pytest for Python, Playwright config (step 3), Storybook for shared components.
-- **CI**: `.github/workflows/ci.yml` running format check, lint, type check, tests, build and e2e, plus commitlint on PRs.
-- **Repo files**: `.editorconfig`, `.prettierrc.json`, `.prettierignore`, `.nvmrc`.
+- **Git hooks (JS/TS repos, lefthook)**: pre-commit Prettier `--write` and ESLint `--fix` on staged files with `stage_fixed: true`; commit-msg commitlint; pre-push type-check (`tsc --noEmit` or `turbo run check-types`) and tests; `prepare: lefthook install`. If the repo already uses husky, offer to add the missing checks there instead of switching.
+- **Commitlint** with `@commitlint/config-conventional`.
+- **Lint**: ESLint with typescript-eslint, a rule blocking `../../` imports, and `eslint-plugin-jsx-a11y` for UI code (`recommended` first in an existing repo so the first run is fixable, then `strict` once clean). TSLint is deprecated: replace it, never add it.
+- **Aliases**: `@/` → `src/` in tsconfig and in every tool that resolves imports.
+- **Tests**: Vitest + Testing Library, pytest for Python, Playwright (step 3) with axe scans, Storybook for shared components.
+- **Assets**: an `asset:add` script per the `add-asset` skill.
+- **CI**: format check, lint, type check, tests, build, e2e, commitlint on PRs.
 
 Do not fix other gaps unless asked; report them.
