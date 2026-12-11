@@ -86,7 +86,7 @@ Create `AGENTS.md` if missing. Keep every existing line. Own only the content be
 - When using `prototype`: always at least 3 options, all in ONE page with tabs to switch between them (not separate pages or routes, not stacked one after another).
 - `domain-modeling`: record agreed decisions as ADRs in `<decisions dir, e.g. docs/adr/>` and terms in `GLOSSARY.md`.
 - `codebase-design` / `improve-codebase-architecture`: when Eli Manrique asks for a refactor or an architecture review.
-- Frontend: follow the `workflow` skill's FRONTEND.md (ui-sdk first, atomic foundation UI, typography variants, no `useEffect`, server components + client islands, jsx-a11y + axe, `add-asset` for images, `@/` imports). Repo specifics: <token file, typography variants, image dir, breakpoints>.
+- Frontend: follow the `workflow` skill's FRONTEND.md (ui-sdk first, atomic foundation UI in `packages/ui` for monorepos, typography variants, no `useEffect`, server components + client islands, jsx-a11y + axe, `add-asset` for images, `@/` imports). Repo specifics: <token file, typography variants, image dir, breakpoints>.
 - Code organization: by domain (`features/<domain>/` with its own specs), not by technical type. Extract to a shared module/package only when two or more domains actually need it and it makes change easier; no speculative abstractions.
 - `verify` before claiming done; `ship-pr` for "code review and send PR"; `add-asset` for any image or static asset (2x rendered size, WebP/SVG, never by hand).
 - Versions: ask before choosing a framework, tool or Node version; default to latest and Node LTS. Every JS/TS repo keeps a root `.nvmrc` in line with `engines.node` and CI.
@@ -158,6 +158,7 @@ End with a report to the user:
   - frontend components without a Vitest spec, and reusable/shared components without a Storybook story (list them)
   - pages without an e2e spec: list each route (from the router: `app/**/page.*`, `pages/**`, `src/routes/**`, `src/pages/**`, HTML files, ...) that no spec in the e2e dir visits
   - no Storybook (only if the repo has a component library)
+  - JS/TS monorepo (workspaces, Turborepo, Nx, ...) missing any of the shared packages: `packages/ui` (foundation components duplicated across apps or living in one app's shared folder: list them), `packages/tailwind-config` (tokens or ui-sdk/Tailwind imports repeated in each app's global CSS, no `@source` for the ui package), `packages/eslint-config` (each app with its own full ESLint config), `packages/typescript-config` (each app with its own full tsconfig); Storybook living inside a web app or `packages/ui` instead of `apps/storybook`
   - CI does not run tests, type check, lint or build (name which)
   - Verify commands that failed when run
   - anything assumed instead of confirmed
@@ -171,6 +172,7 @@ Eli Manrique's standard setup is described as commands and requirements in the `
 - **Commitlint** with `@commitlint/config-conventional`.
 - **Lint**: ESLint with typescript-eslint, a rule blocking `../../` imports, and `eslint-plugin-jsx-a11y` for UI code (`recommended` first in an existing repo so the first run is fixable, then `strict` once clean). TSLint is deprecated: replace it, never add it.
 - **Aliases**: `@/` → `src/` in tsconfig and in every tool that resolves imports.
+- **Shared monorepo packages** (JS/TS monorepos): extract to `packages/ui`, `packages/tailwind-config`, `packages/eslint-config`, `packages/typescript-config` and a standalone `apps/storybook` per `new-project`'s base and frontend layers. Never extract without asking: show which files would move, which imports change, and the order (configs first, then tailwind-config, then ui components one layer at a time, then Storybook), and do only the parts Eli Manrique accepts. After each part, lint, types, tests and every app's build must still pass.
 - **Tests**: Vitest + Testing Library, pytest for Python, Playwright (step 3) with axe scans, Storybook for shared components.
 - **Assets**: an `asset:add` script per the `add-asset` skill.
 - **CI**: format check, lint, type check, tests, build, e2e, commitlint on PRs.
