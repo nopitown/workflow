@@ -27,7 +27,7 @@ The second command installs upstream skills from [mattpocock/skills](https://git
 Then check that every agent sees every skill:
 
 ```sh
-for d in .agents/skills .claude/skills .grok/skills; do for s in setup-skills ship-pr verify codebase-design domain-modeling improve-codebase-architecture prototype grill-me grilling; do test -f "$d/$s/SKILL.md" || echo "missing $d/$s"; done; done
+for d in .agents/skills .claude/skills .grok/skills; do for s in workflow setup-skills ship-pr verify codebase-design domain-modeling improve-codebase-architecture prototype grill-me grilling; do test -f "$d/$s/SKILL.md" || echo "missing $d/$s"; done; done
 ```
 
 If anything is missing (CLI failed, no Node, symlinks unsupported e.g. on Windows), rerun with `--copy`, or copy the folders yourself from `.agents/skills/<name>/` (or a clone of the source repo) into the missing directory. Commit the skill folders and `skills-lock.json`.
@@ -59,12 +59,15 @@ Create `AGENTS.md` if missing. Keep every existing line. Own only the content be
 ```markdown
 ## Workflow
 <!-- workflow:workflow:start (managed by setup-skills) -->
+- Start every change/fix/build request with the `workflow` skill: clarify → plan → build (`verify`) → ship (`ship-pr`) → record (`domain-modeling`).
 - `grill-me`: only for unclear or large requests, or when the owner asks. Small, clear changes go straight to work.
 - `prototype`: answer a UI or logic question with throwaway code before building the real thing.
+- When using `prototype`: always at least 3 options, all in ONE page with tabs to switch between them (not separate pages or routes, not stacked one after another).
 - `domain-modeling`: record agreed decisions as ADRs in `<decisions dir, e.g. docs/adr/>` and terms in `GLOSSARY.md`.
 - `codebase-design` / `improve-codebase-architecture`: when the owner asks for a refactor or an architecture review.
 - `verify` before claiming done; `ship-pr` for "code review and send PR".
 - `grill-me` and `improve-codebase-architecture` only run when named explicitly, e.g. `/grill-me` or "use grill-me".
+- Diagrams: the owner learns best from diagrams. When explaining a plan, architecture, flow or how something works, include one (`mermaid` in markdown, PRs and ADRs; an inline visual in chat when supported). PRs that change a flow include a small diagram of it.
 <!-- workflow:workflow:end -->
 
 ## Verify
