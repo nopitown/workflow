@@ -1,6 +1,6 @@
 ---
 name: setup-skills
-description: Install or update the shared nopitown/workflow skills in the current repo and write its AGENTS.md Workflow, Verify and Proof sections. Use once per project and again to update, when asked to "set up skills", "update skills", "setup workflow", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, and ends with a gaps report.
+description: Install or update the shared nopitown/workflow skills in the current repo and write its AGENTS.md Workflow, Verify and Proof sections. Use once per project and again to update, when asked to "set up skills", "update skills", "setup workflow", "configurar skills", or when AGENTS.md has no Verify/Proof section. Installs for Claude, Codex and Grok, scans the repo's scripts, tests, CI and screenshot tooling, sets up Playwright for web projects, and ends with a gaps report.
 ---
 
 # Setup skills
@@ -52,7 +52,47 @@ Find facts; do not guess. Record the exact command for each item, or "none".
 
 Run each Verify command once to confirm it works. Note any that fail.
 
-## 3. Write AGENTS.md managed sections
+## 3. Set up Playwright (web projects only)
+
+Playwright is the only browser tool for web testing. Do this step when the repo has a web framework or pages (Next, Remix, Astro, SvelteKit, Vite app, static HTML, ...). Skip it for libraries, CLIs and backends without pages, and say so in the report.
+
+Reuse what exists; never add a second script or config that does the same job. Tell the user what you added.
+
+1. **Dependency**: `@playwright/test` in `devDependencies`, installed with the repo's package manager (`npm i -D`, `pnpm add -D`, `yarn add -D`, `bun add -d`). If only the `playwright` library is present, add `@playwright/test` at the same version. Local install means runs use `node_modules`, with no download per run.
+2. **Browser**: Chromium only. Keep an existing install script (e.g. `playwright:install`) or add `"playwright:install": "playwright install chromium"`. CI uses `playwright install --with-deps chromium`; never `--with-deps` locally.
+3. **Config**: `playwright.config.ts` (extend the existing one if any) with at least:
+
+   ```ts
+   import { defineConfig, devices } from '@playwright/test';
+
+   const PORT = Number(process.env.PORT ?? <port>);
+
+   export default defineConfig({
+     testDir: './e2e',
+     fullyParallel: true,
+     forbidOnly: !!process.env.CI,
+     retries: process.env.CI ? 2 : 0,
+     use: {
+       baseURL: `http://localhost:${PORT}`,
+       trace: 'retain-on-failure',
+       screenshot: 'only-on-failure',
+       video: 'retain-on-failure',
+     },
+     projects: [
+       { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+       { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+     ],
+     webServer: { command: '<dev server cmd>', url: `http://localhost:${PORT}`, reuseExistingServer: true, timeout: 120_000 },
+   });
+   ```
+
+   Add a project per extra viewport the repo requires. Keep an existing test dir if there is one.
+4. **Scripts**: `"test:e2e": "playwright test"` (all specs, both viewports). One spec: `npm run test:e2e -- e2e/<page>.spec.ts` (pnpm/yarn/bun: `<pm> test:e2e e2e/<page>.spec.ts`); add `--project=mobile` or `--project=desktop` for one viewport.
+5. **Proof from specs**: existing screenshot scripts (e.g. `screenshots` taking a URL) stay for ad-hoc captures, but page proof comes from the e2e specs (see the `verify` skill), so tests and proof are one run.
+6. **Ignore**: `test-results/`, `playwright-report/`, `proof/` in `.gitignore`.
+7. Run `test:e2e` once. With no specs yet it fails with "No tests found" (exit 1); confirm the config loads with `playwright test --pass-with-no-tests`, report the missing specs as a gap, and do not write specs here.
+
+## 4. Write AGENTS.md managed sections
 
 Create `AGENTS.md` if missing. Keep every existing line. Own only the content between these markers; replace it on rerun. If a hand-written `## Workflow`, `## Verify` or `## Proof` section already exists without markers, keep its content, merge it into the managed section, and tell the user.
 
@@ -76,7 +116,9 @@ Run all before claiming done:
 - Typecheck: `<cmd>`
 - Lint: `<cmd>`
 - Unit tests: `<cmd>` (<n> tests)
-- E2E: `<cmd>`
+- E2E, all specs (Playwright, mobile 390 + desktop 1440): `<cmd, e.g. npm run test:e2e>`
+- E2E, one spec while working: `<cmd, e.g. npm run test:e2e -- e2e/<page>.spec.ts>`
+- Install Chromium once per machine: `<cmd, e.g. npm run playwright:install>`
 - Build: `<cmd>`
 <!-- workflow:verify:end -->
 
@@ -90,7 +132,7 @@ Run all before claiming done:
 <!-- workflow:proof:end -->
 ```
 
-Only list commands that exist in this repo. If there is no screenshot script, include a minimal Playwright snippet that works with what is installed, e.g.:
+Only list commands that exist in this repo. For web projects, point Screenshots at the e2e specs run with `PROOF=1` (see the `verify` skill). For an ad-hoc URL capture without a spec, the locally installed CLI works:
 
 ```sh
 npx playwright screenshot --viewport-size=390,844 --full-page http://localhost:<port>/<path> proof/<name>-390.png
@@ -99,7 +141,7 @@ npx playwright screenshot --viewport-size=1440,900 --full-page http://localhost:
 
 Add `proof/` to `.gitignore` if not there.
 
-## 4. CLAUDE.md
+## 5. CLAUDE.md
 
 If `CLAUDE.md` does not exist, create it with exactly:
 
@@ -109,7 +151,7 @@ If `CLAUDE.md` does not exist, create it with exactly:
 
 If it exists and does not reference `@AGENTS.md`, add that line at the top and keep the rest.
 
-## 5. Gaps report
+## 6. Gaps report
 
 End with a report to the user:
 
@@ -118,7 +160,8 @@ End with a report to the user:
 - Gaps, each with a one-line suggested fix. Check at least:
   - no tests, or test command fails
   - no type check / lint / build
-  - no Playwright or screenshot script
+  - web project without Playwright set up (step 3), or setup that failed
+  - pages without an e2e spec: list each route (from the router: `app/**/page.*`, `pages/**`, `src/routes/**`, `src/pages/**`, HTML files, ...) that no spec in the e2e dir visits
   - no Storybook (only if the repo has a component library)
   - CI does not run tests, type check, lint or build (name which)
   - Verify commands that failed when run
