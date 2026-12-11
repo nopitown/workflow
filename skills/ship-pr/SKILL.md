@@ -33,6 +33,8 @@ Follow the `verify` skill: run every command in `## Verify`, fix failures, re-ru
 
 Web projects: the **full** Playwright e2e suite (all specs, both viewports) must pass before opening the PR, not just the affected specs. Every page added or changed in the diff has an up-to-date spec; a removed page has its spec deleted.
 
+Include the `verify` skill's **Impact map** (mermaid diagram + table) in the PR body under `## Regression impact`, with the affected specs that were run and any usage left untested.
+
 ## 4. Capture proof
 
 For any user-visible change, follow `## Proof` in `AGENTS.md`:
