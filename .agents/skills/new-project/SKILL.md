@@ -28,6 +28,19 @@ flowchart TB
 
 Never scaffold before Eli Manrique confirms.
 
+**Where it runs.** Before asking, check the current folder: `git rev-parse --is-inside-work-tree`, `git log --oneline -1`, `ls -A`, and whether `.agents/skills/` and `skills-lock.json` exist.
+
+- Empty folder or a new `<name>` folder: scaffold as in the base layer.
+- **Already a git repo, with commits and/or the skills installed** (e.g. Eli Manrique created the repo and ran `npx skills add` first): continue **in place**. Never run `git init` again, never delete or rewrite existing history, and never overwrite existing files (`AGENTS.md`, `CLAUDE.md`, `.gitignore`, `README.md`, skill folders). Generators that refuse a non-empty folder (create-turbo did, seen 2026-12-11: "has 4 conflicting files") run in a temp folder and are copied in without overwriting:
+
+  ```sh
+  tmp=$(mktemp -d) && npx create-turbo@latest "$tmp/<name>" -m npm --skip-install --no-git
+  rsync -a --ignore-existing "$tmp/<name>/" ./ && rm -rf "$tmp"
+  ```
+
+  Then merge what the generator wanted in files that already existed (`.gitignore` entries, `AGENTS.md` content) by hand, and set the root `package.json` `name` to the project name. When the skills are already installed, `setup-skills` (step 4) skips reinstalling them and only refreshes from the source they came from.
+- A folder with unrelated, non-empty content that is not a git repo: stop and ask.
+
 1. **What are you building?** (skip if the request says) marketing/content site · web app with backend · API only · data/AI service · internal tool.
 2. **Recommend a stack** with one line of why, and ask for a preference:
 
@@ -68,7 +81,7 @@ Defaults unless Eli Manrique says otherwise: Turborepo monorepo even for one app
 
 ```sh
 npx create-turbo@latest <name> -m npm --skip-install --no-git
-cd <name> && git init
+cd <name> && git init             # only for a new folder; in an existing repo see "Where it runs" (step 0)
 ```
 
 Remove the example apps (`apps/web`, `apps/docs`) and the example `packages/ui` (it is rebuilt in the frontend layer); rewrite `packages/typescript-config` and `packages/eslint-config` to the requirements below. Root dev dependencies: `npm i -D lefthook@latest @commitlint/cli@latest @commitlint/config-conventional@latest prettier@latest prettier-plugin-tailwindcss@latest`.
@@ -169,7 +182,7 @@ npm run playwright:install -w <app>
 
 **Lockfile rule** (ADR 0010): the lockfile the generators leave behind is not final (npm rewrote it on the next install, e.g. adding `"peer": true`, seen 2026-12-11). Run `npm install` exactly once after the last scaffolding step, commit that `package-lock.json`, and use `npm ci` everywhere else: the checklist, CI, `orca.yaml` setup, fresh clones. `npm install <pkg>` runs again only when a dependency is added or changed, and its lockfile change is committed with it. Other package managers: `pnpm install --frozen-lockfile`, `bun install --frozen-lockfile`, `yarn install --immutable`, `uv sync --locked`.
 
-Run the `setup-skills` skill (skills into `.agents/skills/` with the `.claude/skills` symlink, + `AGENTS.md` Workflow/Verify/Proof).
+Run the `setup-skills` skill (skills into `.agents/skills/` with the `.claude/skills` symlink, + `AGENTS.md` Workflow/Verify/Proof). If the skills were already installed before `new-project` ran, it refreshes them from their recorded source instead of reinstalling.
 
 ## 5. Verification checklist (all must pass; fix the setup, never the check)
 
@@ -193,6 +206,7 @@ Run the `setup-skills` skill (skills into `.agents/skills/` with the `.claude/sk
 - [ ] TanStack Start apps (regression, 2026-12-11): `npx turbo run check-types --filter=<app> --force`, then `npx turbo run build --filter=<app> --force`, then `npx turbo run build check-types --force` each leave `git status --porcelain` empty, and `grep -c 'interface Register' apps/<app>/src/routeTree.gen.ts` prints 1
 - [ ] `.nvmrc` exists at the root and `nvm use` (or `fnm use`) picks the agreed Node version; versions in `package.json` match what was agreed in step 0
 - [ ] skills live only in `.agents/skills/`; `.claude/skills` is a committed symlink to `../.agents/skills` (`git ls-files -s .claude/skills` shows mode `120000`); there is no `.grok/skills/`
+- [ ] when run inside an existing repo (regression, 2026-12-11): `git log --oneline` still shows the commits that existed before, and every file that existed before (`AGENTS.md`, skill folders, `skills-lock.json`) still has its earlier content (`git diff <first-commit> -- <file>` shows only additions you made on purpose)
 - [ ] `git check-ignore .env` matches and `git check-ignore .env.example` does not
 - [ ] `.worktreeinclude` and `orca.yaml` exist at the root; every `.worktreeinclude` pattern only matches gitignored files (create the env files, run `git check-ignore -v` on each)
 - [ ] `orca.yaml` parses as YAML (`ruby -ryaml -e 'YAML.load_file("orca.yaml")'` or any YAML parser; `orca vm env doctor` reports a broken file as "No setup script is configured", so do not rely on it for parsing)

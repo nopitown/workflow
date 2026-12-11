@@ -15,7 +15,13 @@ Safe to rerun: every step updates in place.
 
 Layout: **one real folder, `.agents/skills/`** (Codex and Grok read it directly; so do Cursor, Gemini CLI, Copilot, OpenCode and others), plus **one committed directory symlink `.claude/skills -> ../.agents/skills`** so Claude Code, which reads only `.claude/skills/`, sees the same folder, including skills added later. No per-skill links, no `.grok/skills/`.
 
-Needs Node.js 22.20+. From the repo root:
+Needs Node.js 22.20+. **First check where the skills already come from**: if `skills-lock.json` exists, read the `source` and `sourceType` of the `workflow` skill.
+
+- `sourceType: "local"` (a path such as `.` or `../workflow`, relative to the repo root): Eli Manrique is working from a local checkout. Refresh from that same path, never from GitHub: `npx skills add <source> --skill '*' -a codex -y` (verified 2026-12-11: the lock keeps the local source after the refresh). Skip `npx skills update -p -y` for these skills.
+- `sourceType: "github"` or no lock yet: use the commands below.
+- Skills already installed and current (same source, nothing to update): skip reinstalling and go on to the next steps.
+
+From the repo root:
 
 ```sh
 npx skills add nopitown/workflow --skill '*' -a codex -y
