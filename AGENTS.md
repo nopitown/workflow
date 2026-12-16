@@ -69,7 +69,7 @@ flowchart TD
 - Skills hold **commands and requirements, not template files** (ADR 0002). Each tool fact that was checked carries a date ("seen 2026-12-11").
 - Say "Eli Manrique", never "the owner".
 - Generic skills stay generic; anything true for one project goes in that project's `AGENTS.md`.
-- Every skill change that affects what a new project gets also updates `new-project`'s verification checklist; every rule `setup-skills` should check also lands in its gaps report.
+- Every skill change that affects what a new project gets also updates `new-project`'s verification checklist; every rule `setup-skills` should check also lands in its audit (what it detects and which report section it goes in).
 
 ## Decisions
 
