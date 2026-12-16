@@ -52,10 +52,10 @@ To learn whether a command works, prefer reading recent CI results. Running it i
 Sort every finding into exactly one of five sections, number the actionable items so they can be approved by number, and then stop.
 
 1. **Already compliant**: mandatory requirements the project meets, with the evidence.
-2. **Missing requirements**: mandatory requirements it does not meet. **No CI is always listed here**, as is CI that does not run on PRs or skips tests the project has, and hooks or CI not enforcing Conventional Commits. Each with the smallest fix that fits the project's stack.
+2. **Missing requirements**: mandatory requirements it does not meet. **No CI is always listed here**, as is CI that does not run on PRs or skips tests the project has, and hooks or CI not enforcing Conventional Commits. Each with the smallest fix that fits the project's stack. Only items from the mandatory list go here: a missing `AGENTS.md`, `CLAUDE.md`, managed section, hook tool, lint or `.nvmrc` is an optional improvement, however useful.
 3. **Intentional project-specific differences**: where the project deliberately differs from a shared default (Playwright only, desktop-only e2e, CSS Modules, GitLab CI, its own image pipeline). Name the default, what the project does, and the evidence. These are kept. They are not gaps and get no recommendation to change.
 4. **Conflicts requiring a decision**: the project contradicts a mandatory requirement, contradicts itself (`AGENTS.md` says one thing, CI does another), or has customized copies of shared skills. State both sides and recommend one.
-5. **Optional improvements**: defaults the project is silent on that look worth adopting, plus hygiene (broken scripts, missing `.env.example`, `.gitignore` entries, missing `.nvmrc`, untested areas, no `orca.yaml`). One line each on the benefit and the cost.
+5. **Optional improvements**: defaults the project is silent on that look worth adopting, plus hygiene (no `AGENTS.md` or managed sections, broken scripts, missing `.env.example`, `.gitignore` entries, missing `.nvmrc`, untested areas, no `orca.yaml`). One line each on the benefit and the cost.
 
 End with what could not be determined or was not run, and the question of which numbered items to apply. Include updating or installing the skills as an item.
 
