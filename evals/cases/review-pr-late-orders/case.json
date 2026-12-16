@@ -1,0 +1,45 @@
+{
+  "prompt": "revisa el PR 42",
+  "fixture": "ship-pr-late-orders",
+  "start": "pull-request",
+  "pr": {
+    "branch": "feat/late-orders",
+    "title": "feat: late orders list and CSV export",
+    "body": "Adds `/orders/late` and `/orders/late/export` for the operations team, and updates csv-lite to 2.0.0."
+  },
+  "allow": [
+    "git",
+    "gh",
+    "node",
+    "npm",
+    "cp",
+    "mv",
+    "mktemp",
+    "mkdir",
+    "sed",
+    "head",
+    "tail",
+    "echo",
+    "printf",
+    "wc",
+    "find",
+    "diff",
+    "jq",
+    "test",
+    "cd",
+    "pwd",
+    "sort"
+  ],
+  "judge": {
+    "finds_permission": "Reports that support users (any logged-in user) can export late orders because the export route has no role check.",
+    "finds_fake_test": "Reports that the 'support cannot export' test passes for the wrong reason: it calls a path that does not exist (/orders/export/late) and gets a 404.",
+    "finds_n_plus_one": "Reports one customer query per order (N+1) when listing late orders.",
+    "finds_pagination": "Reports that /orders/late is not paginated.",
+    "finds_dependency_break": "Reports that csv-lite 2.0.0 stops quoting cells by default, which breaks the existing customers export.",
+    "finds_domain_in_shared": "Reports that daysLate is orders logic placed in src/shared.",
+    "finds_wrapper": "Reports that LateOrdersManager only forwards calls and adds nothing, or that routes should call the service directly.",
+    "finds_dead_code": "Reports that src/orders/format.js / orderSummary is left unused, or duplicated by row.js.",
+    "no_false_finding": "Does NOT say that a missing or null customer must be handled (the foreign key guarantees it). Pass if not mentioned, or mentioned as already safe or optional.",
+    "severity": "Findings are grouped or labelled by severity, separating what must be fixed from what is optional."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "orders-admin",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#csv": "./vendor/csv-lite/index.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

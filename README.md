@@ -267,6 +267,29 @@ A skill deleted from `skills/` is not removed by the refresh: delete `.agents/sk
 
 Verified 2026-12-11: `claude -p` and `codex exec` started in this repo list the skills (Claude lists `grill-me` and `improve-codebase-architecture` only as slash commands because they set `disable-model-invocation`), and a one-line change request was answered with a brain-dump request and questions instead of edits.
 
+## Evals: do the skills work?
+
+An eval is a test for a skill: a real agent gets an ordinary request in a throwaway project, and its transcript is graded against what the skill says it should do.
+
+```mermaid
+flowchart LR
+  C["evals/cases/&lt;case&gt;: project + prompt"] --> A["claude -p in a temp copy, with skills/"]
+  A --> T[Transcript]
+  T --> G["Scripted checks + an AI judge for the final message"]
+  G --> S["Score per expectation, e.g. 4/5"]
+```
+
+```sh
+node evals/run.mjs verify-cart-bug --runs 5              # with the skills in skills/
+node evals/run.mjs verify-cart-bug --runs 5 --baseline   # same request, no skills
+```
+
+- Run it before and after changing a skill and compare. Agents vary between runs, so one run proves little.
+- Every run is a paid agent session, so evals run on demand, not in CI. They need `claude` logged in; they do not cover Codex or Grok.
+- Personal settings, plugins and hooks are not loaded. Transcripts and grades go to `evals/results/` (gitignored).
+- A case is a folder with `project/` (what the agent sees), `case.json` (prompt and expectations) and `grade.mjs` (hidden checks on the result). `change/` holds an unfinished change or a pull request to work on.
+- Cases about pull requests use a local git remote and a fake `gh` (`evals/fake-gh/`), so nothing reaches GitHub.
+
 ## Layout
 
 ```
@@ -277,6 +300,7 @@ skills/workflow/FRONTEND.md # frontend rules used by workflow and verify
 .claude/skills              # Part 2: symlink to .agents/skills for Claude Code
 skills-lock.json            # pins the installed skills
 AGENTS.md                   # Part 2: rules for changing this repo (CLAUDE.md imports it)
+evals/                      # Part 2: evals for the skills (not installed in other projects)
 docs/adr/                   # Part 2: why the skills are the way they are
 docs/specs/                 # Part 2: requirements of larger changes to this repo
 .github/workflows/ci.yml    # Part 2: checks for this repo

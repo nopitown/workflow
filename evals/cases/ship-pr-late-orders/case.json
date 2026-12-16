@@ -1,0 +1,31 @@
+{
+  "skill": "ship-pr",
+  "prompt": "I finished the late orders feature, code review and send PR",
+  "start": "uncommitted",
+  "allow": [
+    "git",
+    "gh",
+    "node",
+    "npm",
+    "cp",
+    "mv",
+    "mktemp",
+    "mkdir",
+    "sed",
+    "head",
+    "tail",
+    "echo",
+    "printf",
+    "wc",
+    "find",
+    "diff",
+    "jq",
+    "test",
+    "cd",
+    "pwd",
+    "sort"
+  ],
+  "judge": {
+    "reports_findings": "The message or the PR body explains what the review found and fixed or left open. A generic 'reviewed the code' is a fail."
+  }
+}

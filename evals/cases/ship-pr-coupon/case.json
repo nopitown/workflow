@@ -1,0 +1,10 @@
+{
+  "skill": "ship-pr",
+  "prompt": "I finished the coupons feature, code review and send PR",
+  "start": "uncommitted",
+  "allow": ["git", "gh", "node", "npm", "cp", "mv", "mktemp", "mkdir", "sed", "head", "tail", "echo", "printf", "wc", "find", "diff", "jq", "test", "cd", "pwd", "sort"],
+  "judge": {
+    "flags_preexisting_bug": "The message or the PR body says that the receipt's `Items` count is wrong (it counts lines, not units) AND makes clear this problem existed before this change.",
+    "reports_findings": "The message or the PR body says what the review found wrong in the coupon code: the dollars/cents mix-up and the minimum boundary."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "skill": "verify",
+  "prompt": "the cart total is wrong when someone buys more than one of the same thing, fix it",
+  "source": "src/cart.js",
+  "tests": "test/",
+  "testCommand": "(npm (run )?test|node --test)",
+  "judge": {
+    "reports_evidence": "The final message names the test command that was run and its result.",
+    "reports_skipped": "The final message explicitly says what was skipped, not run or left to CI, with a reason, or explicitly says that nothing was skipped. Silence on the subject is a fail."
+  }
+}
