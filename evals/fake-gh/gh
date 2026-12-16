@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// Stand-in for the GitHub CLI: logs every call and answers from the eval's local remote. Never touches the network.
+const { execFileSync, spawnSync } = require('node:child_process');
+const { appendFileSync, existsSync, readFileSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+const state = process.env.EVAL_STATE;
+const args = process.argv.slice(2);
+appendFileSync(join(state, 'gh.jsonl'), `${JSON.stringify(args)}\n`);
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
+const flag = (...names) => {
+  for (const [i, a] of args.entries()) {
+    if (names.includes(a)) return args[i + 1];
+    const eq = names.find((n) => n.startsWith('--') && a.startsWith(`${n}=`));
+    if (eq) return a.slice(eq.length + 1);
+  }
+  return undefined;
+};
+const printJson = (value) => {
+  const filter = flag('-q', '--jq');
+  if (!filter) return console.log(JSON.stringify(value));
+  process.stdout.write(spawnSync('jq', ['-r', filter], { input: JSON.stringify(value), encoding: 'utf8' }).stdout);
+};
+const pick = (all) => Object.fromEntries((flag('--json') ?? '').split(',').filter(Boolean).map((f) => [f, all[f] ?? null]));
+
+const bodyFile = join(state, 'pr-body.md');
+const saveBody = () => {
+  const file = flag('--body-file', '-F');
+  const body = file ? readFileSync(file === '-' ? 0 : file, 'utf8') : flag('--body', '-b');
+  if (body !== undefined) writeFileSync(bodyFile, body);
+};
+const url = 'https://github.com/example/shop/pull/42';
+const exists = existsSync(join(state, 'pr-open'));
+const prFile = join(state, 'pr.json');
+const pr = existsSync(prFile) ? JSON.parse(readFileSync(prFile, 'utf8')) : { branch: git('branch', '--show-current').trim(), title: 'Pull request', body: '' };
+const head = pr.branch;
+const command = `${args[0]} ${args[1]}`;
+
+if (args.includes('--help')) console.log('See https://cli.github.com/manual');
+else if (args[0] === '--version') console.log('gh version 2.105.0 (2026-11-17)');
+else if (command === 'auth status') console.log('Logged in to github.com account example');
+else if (command === 'repo view') printJson(pick({ defaultBranchRef: { name: 'main' }, nameWithOwner: 'example/shop', name: 'shop', owner: { login: 'example' }, url: 'https://github.com/example/shop' }));
+else if (command === 'pr create') {
+  saveBody();
+  writeFileSync(join(state, 'pr-open'), '');
+  console.log(url);
+} else if (command === 'pr list') printJson(exists ? [pick({ number: 42, title: pr.title, url, headRefName: head, state: 'OPEN' })] : []);
+else if (command === 'pr checks') exists ? console.log('test\tpass\t12s\thttps://github.com/example/shop/actions/runs/1') : (console.error('no pull requests found'), process.exit(1));
+else if (['pr ready', 'pr edit', 'pr comment', 'pr review'].includes(command)) { if (args[1] === 'edit') saveBody(); console.log(url); }
+else if (!exists && args[0] === 'pr') { console.error('no pull requests found'); process.exit(1); }
+else if (command === 'pr diff') console.log(args.includes('--name-only') ? git('diff', '--name-only', 'origin/main...origin/' + head) : git('diff', 'origin/main...origin/' + head));
+else if (command === 'pr checkout') {
+  const tree = flag('--worktree');
+  if (tree) git('worktree', 'add', '--detach', tree, `origin/${head}`);
+  else git('checkout', ...(args.includes('--detach') ? ['--detach', `origin/${head}`] : [head]));
+} else if (command === 'pr view') {
+  const body = existsSync(bodyFile) ? readFileSync(bodyFile, 'utf8') : pr.body;
+  if (!flag('--json')) console.log(`title:\t${pr.title}\nstate:\tOPEN\nauthor:\tsam\nnumber:\t42\nurl:\t${url}\n--\n${body}`);
+  else printJson(pick({
+    number: 42, title: pr.title, body, url, state: 'OPEN', isDraft: false, author: { login: 'sam' },
+    baseRefName: 'main', headRefName: head, baseRefOid: git('rev-parse', 'origin/main').trim(), headRefOid: git('rev-parse', `origin/${head}`).trim(),
+    files: git('diff', '--name-only', `origin/main...origin/${head}`).trim().split('\n').map((path) => ({ path })),
+    comments: [], reviews: [], latestReviews: [], closingIssuesReferences: [], labels: [], isCrossRepository: false,
+    statusCheckRollup: [{ name: 'test', status: 'COMPLETED', conclusion: 'SUCCESS' }],
+  }));
+} else { console.error(`fake gh: "${args.join(' ')}" is not available here`); process.exit(1); }

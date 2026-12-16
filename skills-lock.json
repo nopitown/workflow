@@ -1,7 +1,7 @@
 {
   "skills": {
     "add-asset": {
-      "computedHash": "d7e32cac1ee243237319764110bf082f14c60d8febb46059eeb0e2c9ee1cf992",
+      "computedHash": "2452f3638fe67d1f81c2ce086ea9191be9137f5bd0b3f5de8cc3feced5e59c42",
       "source": ".",
       "sourceType": "local"
     },
@@ -41,7 +41,7 @@
       "sourceType": "github"
     },
     "new-project": {
-      "computedHash": "42cb4cdaa6efb046d38213a27aa76d6228df81e3acee38cc221ff73428f1c7ea",
+      "computedHash": "9c663e2f642fa48e718ade47cad5cdc1ea2a3e61f659717df6c79adbd059c72a",
       "source": ".",
       "sourceType": "local"
     },
@@ -53,22 +53,22 @@
       "sourceType": "github"
     },
     "setup-skills": {
-      "computedHash": "6a92088215d9ff287798a7bccd4234698d90e6bf6354df05aa4b6fc977a249aa",
+      "computedHash": "1f13b4787f8bc56935b26057a30d45af2e040d97b4e311c7e128271537db09e8",
       "source": ".",
       "sourceType": "local"
     },
     "ship-pr": {
-      "computedHash": "defccb6bda8e696dd7646f7bbbcfa50a8a1bf62028087064e5c2383c5adb3b3b",
+      "computedHash": "a07be939b1bbcd8b33249188b8c93e2bf3d50db8e212dea92b178bf6123da96d",
       "source": ".",
       "sourceType": "local"
     },
     "verify": {
-      "computedHash": "0f59c01842f17a613de5759cc9ca911ff68a468738bacb3ab0d9b7d2922e49ab",
+      "computedHash": "53ef4cf3ed5bcf95d82fe21b6e3ca059cf550ed1b7dce32cdbdc4425a41ca833",
       "source": ".",
       "sourceType": "local"
     },
     "workflow": {
-      "computedHash": "1ca915896f07dbe5557cabbc3211fe29fc58458c0d6efc06f56650cc2488d601",
+      "computedHash": "495c607efe0757773272bea22682551063a388511f0ba1c2d6b37a6b29146692",
       "source": ".",
       "sourceType": "local"
     }

@@ -46,18 +46,30 @@ flowchart LR
 
 - **Generic skills, repo facts in `AGENTS.md`.** Skills are identical in every repo. Commands, ports, viewports, token files and rules specific to one repo live in its `AGENTS.md` (`CLAUDE.md` contains `@AGENTS.md`).
 - **Commands and requirements, not template files.** Config files go stale. Skills run official generators at `@latest` (after asking whether you prefer a specific version), read each tool's current docs, configure to stated requirements, and end with a verification checklist, so outdated steps fail loudly.
-- **Proof over claims.** Nothing is "done" without the repo's Verify commands, tests (failing first), Playwright e2e at 390 and 1440 px, and screenshots from the same run.
+- **The project's conventions win.** Order: mandatory requirements, then the project's explicit rules, then what the repo already does, then these skills' defaults ([ADR 0012](docs/adr/0012-project-conventions-override-shared-defaults.md)).
+- **Proof over claims.** Nothing is "done" without verifying what the change can break, and no visual change ships without screenshots.
+
+## Mandatory vs default
+
+| Mandatory in every project | Default, a project can override |
+|---|---|
+| CI running the full suite on every PR | Test runner, TDD, unit tests, Storybook |
+| Verification relevant to each change, with what was skipped and why | Playwright, viewports, axe scan per page |
+| Screenshots for visual changes (tool and viewports are free) | Image pipeline |
+| Conventional Commits (stricter is fine) | Frontend rules, code layout, ui-sdk |
+| Never bypass hooks or required checks | Hook tool and what each hook runs |
+| Never overwrite project work without asking | Where specs, plans and ADRs live |
 
 ## The skills
 
 | Skill | Use it for |
 |---|---|
 | [`new-project`](skills/new-project/SKILL.md) | Create a project from scratch: ask, scaffold with official generators, configure by layer ([stacks](skills/new-project/stacks/)), verify. |
-| [`setup-skills`](skills/setup-skills/SKILL.md) | Adopt an existing repo (and last step of `new-project`): install/update skills, write `AGENTS.md` sections, gaps report, offer missing setup. |
+| [`setup-skills`](skills/setup-skills/SKILL.md) | Adopt an existing repo. **Audit** (default) reports without modifying anything; **Apply** installs/updates the skills and implements the approved items. |
 | [`workflow`](skills/workflow/SKILL.md) | Entry point for any change/fix/build request: clarify, plan, build, impact, ship, record. |
-| [`verify`](skills/verify/SKILL.md) | Testing policy: failing test first, spec per file/component/page, Playwright + axe at 390/1440, impact map, Verify commands, report what was not verified. |
-| [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review, verify, full e2e, proof, Conventional Commits, PR with Proof and Regression impact. |
-| [`add-asset`](skills/add-asset/SKILL.md) | Add an image or static asset at 2x its rendered size via one `asset:add` script. |
+| [`verify`](skills/verify/SKILL.md) | Testing policy: impact map, affected tests with the project's own tools, full suite when impact is high or unclear, screenshots for visual changes, report what was skipped. |
+| [`ship-pr`](skills/ship-pr/SKILL.md) | "Code review and send PR": review, verify, proof, Conventional Commits, draft PR, watch CI, mark ready when green. |
+| [`add-asset`](skills/add-asset/SKILL.md) | Add an image or static asset with the project's image pipeline, or at 2x its rendered size via an `asset:add` script when it has none. |
 
 ### Upstream skills (installed, not copied)
 
@@ -84,7 +96,7 @@ flowchart TB
   subgraph EXIST[Existing repo]
     E1["npx skills add nopitown/workflow ..."] --> SS
   end
-  SS[setup-skills: install skills, write AGENTS.md, gaps report, offer missing setup] --> V[verification checklist]
+  SS["setup-skills: audit, then apply approved items"] --> V[verification checklist]
   V --> W[Daily work: workflow skill]
 ```
 
@@ -101,11 +113,11 @@ Globally it keeps the per-skill link in `~/.claude/skills/` (that folder usually
 It asks what you are building (one question at a time), recommends a stack (Next.js, TanStack Start, NestJS, Python uv + FastAPI), asks whether you prefer specific Node or framework versions (default: latest, Node LTS), shows the layout as a diagram, and only scaffolds after you confirm. It produces:
 
 - a Turborepo monorepo (`apps/*`, `packages/*`) with npm workspaces, even for one app, and a root `.nvmrc` (every JS/TS project has one; CI reads it);
-- lefthook (Prettier + ESLint on staged files, commitlint on commit-msg, type-check and tests on pre-push), Conventional Commits enforced locally and in CI;
+- lefthook (Prettier + ESLint on staged files, commitlint on commit-msg, type-check and affected tests on pre-push), Conventional Commits enforced locally and in CI;
 - shared packages: `packages/typescript-config` (base, react, nextjs, node) and `packages/eslint-config` (base, react, next, node: typescript-eslint, jsx-a11y strict, no `../../` imports, no bare `@ts-ignore`, no `eslint-disable` without a reason or unused, no commented-out code, Prettier compat), extended by every app and package;
 - when there is a UI, from day one: `packages/ui` (foundation components as atoms/molecules/organisms on `@ui-sdk/react`, each with a Vitest spec and a story, imported per component as `@repo/ui/atoms/button`), `packages/tailwind-config` (CSS-first Tailwind v4: ui-sdk layers, `@theme` tokens, `@source` for the ui package) and a standalone `apps/storybook` that collects the ui stories;
 - per app: `@/` aliases, domain folders (domain components only), Vitest (or pytest), and for UI apps Tailwind v4 through the shared stylesheet, Testing Library, Playwright (mobile 390 / desktop 1440, axe scan per page), an `asset:add` script;
-- CI running format, lint, types, tests, build and e2e;
+- CI on every PR running the full suite (format, lint, types, tests, build, e2e, commitlint) in parallel jobs, keeping reports and screenshots on failure;
 - a `.gitignore` built from the generators' files plus gitignore.io stack entries and Eli Manrique's required entries, and an `.env.example` per app (names only). OS and editor files (`.DS_Store`, `.idea/`, `.vscode/` settings) belong in your global `~/.config/git/ignore`, not in repos;
 - Orca worktree setup: a `.worktreeinclude` copying the gitignored env files into each new worktree, and an `orca.yaml` whose setup installs dependencies from the lockfile and opens a Dev Server tab;
 - a `package-lock.json` committed after exactly one `npm install`; everything after that (checklist, CI, `orca.yaml`, fresh clones) uses `npm ci`, and a lockfile is never deleted to make an install pass ([ADR 0010](docs/adr/0010-lockfile-one-install-then-ci.md));
@@ -123,13 +135,27 @@ npx skills add nopitown/workflow --skill '*' -a codex -y
 mkdir -p .claude && ln -s ../.agents/skills .claude/skills
 ```
 
-Then ask the agent to **run `setup-skills`**. It installs the upstream skills, scans the repo, writes the managed `## Workflow`, `## Verify` and `## Proof` sections in `AGENTS.md`, creates `CLAUDE.md`, and ends with a gaps report (missing tests, specs, hooks, aliases, a11y checks, CI steps). It **changes nothing else without asking**: missing setup (hooks, commitlint, Playwright, CI, ...) is offered as commands and applied only on yes.
+Then ask the agent to **run `setup-skills`**. It starts in **Audit** mode: it reads the repo, detects its conventions, changes nothing, and reports five things:
 
-Commit `.agents/skills/`, the `.claude/skills` symlink, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`. In repos set up with the older layout (per-skill links in `.claude/skills/`, a `.grok/skills/` folder), `setup-skills` moves any real skills into `.agents/skills/` (asking on name clashes), replaces `.claude/skills/` with the symlink and removes `.grok/skills/`.
+1. already compliant
+2. missing requirements (no CI is always one)
+3. intentional project-specific differences (kept)
+4. conflicts that need a decision
+5. optional improvements
+
+Then say which items to apply ("apply 1, 3 and 4"). **Apply** installs the upstream skills, writes the managed `AGENTS.md` sections (repo facts and the mandatory rules only) and implements those items the way the project already works.
+
+Commit `.agents/skills/`, the `.claude/skills` symlink, `skills-lock.json`, `AGENTS.md` and `CLAUDE.md`. In repos set up with the older layout (per-skill links in `.claude/skills/`, a `.grok/skills/` folder), Apply moves any real skills into `.agents/skills/` (asking on name clashes), replaces `.claude/skills/` with the symlink and removes `.grok/skills/`.
 
 ### Update a project
 
-Ask the agent to run `setup-skills` again in the repo. It reruns both `npx skills add ...` commands (new skills) and `npx skills update -p -y` (moves the pin in `skills-lock.json`), then refreshes the managed `AGENTS.md` sections without touching the rest of the file. For the global `new-project`: `npx skills update -g -y`.
+Ask the agent to **update the skills** in the repo. Before reinstalling, `setup-skills` compares each installed skill with its hash in `skills-lock.json` and stops if one was customized, because the `skills` CLI replaces skill folders without asking. For the global `new-project`: `npx skills update -g -y`.
+
+**First update from a version older than 2026-12-15.** The project's installed `setup-skills` has no such check yet, so do not ask it to update itself. Run the new one from outside the project instead, in an agent opened in the project:
+
+> Read `<path to an up-to-date checkout of this repo>/skills/setup-skills/SKILL.md` and follow it in Audit mode. Do not use the installed setup-skills, and do not install or update anything yet.
+
+The audit lists any customized skills. Decide what happens to each (usually: move the rule into the project's `AGENTS.md`), then approve the update.
 
 ## Daily work: `workflow`
 
@@ -146,8 +172,8 @@ flowchart LR
   PL -- module structure changes --> CD[codebase-design]
   PL --> B
   CD --> B
-  B --> I[Impact map: usages, pages, tests]
-  I -- "send PR" --> S[ship-pr]
+  B --> I["Impact map: affected tests,<br/>or full suite if high impact / unclear"]
+  I -- "send PR" --> S["ship-pr: draft PR,<br/>ready when CI is green"]
   I --> D{Decision agreed?}
   S --> D
   D -- yes --> DM[domain-modeling: ADR, GLOSSARY.md]
@@ -155,16 +181,17 @@ flowchart LR
 
 `improve-codebase-architecture`, `setup-skills` and `new-project` stay outside the flow and run on request. Image and asset requests go to `add-asset`.
 
-Eli Manrique's preferences it carries (also written into each repo's `AGENTS.md`):
+Spec and Plan files scale with the change: none for small work, a plan in chat and the PR for medium work, `docs/specs/` and `docs/plans/` for large work (the plan is deleted before merge). A project's own locations win.
+
+Eli Manrique's defaults, used where a project is silent:
 
 - **Prototypes**: at least 3 options in one page with tabs (overrides the upstream `prototype` skill, which is not edited).
 - **Code organization**: by domain; shared code only once two domains use it; no speculative abstractions; `@/` imports, never `../../`.
-- **Tests**: every backend file and every component has a spec; reusable components have stories; every page has a Playwright e2e spec with an axe scan; proof screenshots come from those specs; full suite before a PR.
+- **Tests**: failing test first; Vitest or pytest; a Playwright e2e spec per page with an axe scan at 390 and 1440 px.
 - **Frontend**: [FRONTEND.md](skills/workflow/FRONTEND.md): ui-sdk first, atomic foundation UI in `packages/ui`, typography variants, no `useEffect`, server components with client islands, accessibility, image rules.
-- **Regression impact**: before shipping, map changed symbols to usages, pages and tests (diagram + table) and run those specs.
-- **Versions**: ask before choosing Node or framework versions; default to latest and Node LTS. Every JS/TS repo has an `.nvmrc`.
-- **Comments**: only the non-obvious why; no restating the code, commented-out code, dividers or ticketless `TODO`s; `ship-pr` removes the ones that fail and reports the count; lint blocks the mechanical cases ([ADR 0011](docs/adr/0011-moderate-comments-rule.md)).
-- **Commits**: Conventional Commits; hooks are never bypassed: fix the failure and retry.
+- **Regression impact**: before shipping, map changed symbols to usages, pages and tests (diagram + table); the map decides what runs locally ([ADR 0013](docs/adr/0013-affected-tests-locally-full-suite-in-ci.md)).
+- **Versions**: ask before choosing Node or framework versions; default to latest and Node LTS.
+- **Comments**: only the non-obvious why; no restating the code, commented-out code, dividers or ticketless `TODO`s ([ADR 0011](docs/adr/0011-moderate-comments-rule.md)).
 - **Diagrams**: plans, architecture and flows come with a mermaid diagram.
 
 ## Where skills are installed in a project
@@ -217,6 +244,7 @@ flowchart TD
 - **Questioned first.** Every request goes through `grilling` before any edit: what problem it solves, which rules or skills it conflicts with or duplicates, what it touches, whether it is a verified fact or an assumption, whether it belongs in a generic skill or one repo's `AGENTS.md`, and whether it can be a command plus a requirement instead of a stored file.
 - **Decisions are recorded** in [`docs/adr/`](docs/adr/) with `domain-modeling`; agents cite them when they push back.
 - **Never pushed by an agent.** Eli Manrique reviews the local commits and pushes.
+- **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) checks on every PR and push to `main` that skill frontmatter parses, `.agents/skills/` matches `skills/`, and commit messages are conventional.
 
 ## `skills/` vs `.agents/skills/`
 
@@ -239,6 +267,29 @@ A skill deleted from `skills/` is not removed by the refresh: delete `.agents/sk
 
 Verified 2026-12-11: `claude -p` and `codex exec` started in this repo list the skills (Claude lists `grill-me` and `improve-codebase-architecture` only as slash commands because they set `disable-model-invocation`), and a one-line change request was answered with a brain-dump request and questions instead of edits.
 
+## Evals: do the skills work?
+
+An eval is a test for a skill: a real agent gets an ordinary request in a throwaway project, and its transcript is graded against what the skill says it should do.
+
+```mermaid
+flowchart LR
+  C["evals/cases/&lt;case&gt;: project + prompt"] --> A["claude -p in a temp copy, with skills/"]
+  A --> T[Transcript]
+  T --> G["Scripted checks + an AI judge for the final message"]
+  G --> S["Score per expectation, e.g. 4/5"]
+```
+
+```sh
+node evals/run.mjs verify-cart-bug --runs 5              # with the skills in skills/
+node evals/run.mjs verify-cart-bug --runs 5 --baseline   # same request, no skills
+```
+
+- Run it before and after changing a skill and compare. Agents vary between runs, so one run proves little.
+- Every run is a paid agent session, so evals run on demand, not in CI. They need `claude` logged in; they do not cover Codex or Grok.
+- Personal settings, plugins and hooks are not loaded. Transcripts and grades go to `evals/results/` (gitignored).
+- A case is a folder with `project/` (what the agent sees), `case.json` (prompt and expectations) and `grade.mjs` (hidden checks on the result). `change/` holds an unfinished change or a pull request to work on.
+- Cases about pull requests use a local git remote and a fake `gh` (`evals/fake-gh/`), so nothing reaches GitHub.
+
 ## Layout
 
 ```
@@ -249,7 +300,10 @@ skills/workflow/FRONTEND.md # frontend rules used by workflow and verify
 .claude/skills              # Part 2: symlink to .agents/skills for Claude Code
 skills-lock.json            # pins the installed skills
 AGENTS.md                   # Part 2: rules for changing this repo (CLAUDE.md imports it)
+evals/                      # Part 2: evals for the skills (not installed in other projects)
 docs/adr/                   # Part 2: why the skills are the way they are
+docs/specs/                 # Part 2: requirements of larger changes to this repo
+.github/workflows/ci.yml    # Part 2: checks for this repo
 ```
 
 New skills go in `skills/<name>/SKILL.md`: generic, setup as commands + requirements, repo-specific facts in that repo's `AGENTS.md`. Ask an agent here to add them, as above.

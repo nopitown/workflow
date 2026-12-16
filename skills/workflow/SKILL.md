@@ -9,6 +9,26 @@ Entry point for work in a project. Read the repo's `AGENTS.md` first: its `## Wo
 
 Use only the steps the request needs. If a named skill is not installed, do that step directly following its intent.
 
+## Whose rule wins
+
+These skills are shared by projects that work differently. For any question of how to work, take the first answer that exists:
+
+1. **Mandatory requirements** (below). No project rule overrides them.
+2. **The project's explicit rules**: `AGENTS.md` / `CLAUDE.md`, `CONTRIBUTING.md`, the PR template, or what Eli Manrique says in the session.
+3. **Conventions detected in the repo**: the test runner it uses, where its tests and docs live, its viewports, image pipeline, package manager, CI provider. An established convention counts even when nobody wrote it down.
+4. **Shared defaults** from these skills, only when 1-3 are silent.
+
+**Mandatory in every project:**
+
+- CI runs the full applicable suite on every PR (GitHub Actions unless the project has another provider).
+- Verification relevant to the change before saying done, and a report of what was skipped and why.
+- Screenshot evidence for every visual change. The project chooses the tool and viewports, not whether to capture.
+- Conventional Commits. A project can add stricter rules (required scopes, ticket ids), not another format.
+- Git hooks and required checks are never bypassed.
+- A project's files and customizations are never overwritten without asking.
+
+**Everything else these skills say is a default**: test runner, TDD, unit tests, Storybook, Playwright, viewports, axe scans, spec-per-file coverage, image pipeline, frontend rules, code layout, hook tool, docs locations. Do not add a tool, dependency or second config to an existing project to satisfy a default. If a default looks worth adopting, suggest it and let Eli Manrique decide.
+
 ```mermaid
 flowchart LR
   R[Request] --> C{Clear and small?}
@@ -44,26 +64,37 @@ Read the relevant code and docs first. Know the problem, whether the change solv
 
 ## 2. Plan
 
+Write down as much as the size of the change needs:
+
+```mermaid
+flowchart TD
+  R[Change] --> S{How big?}
+  S -->|small and clear| N[No documents]
+  S -->|medium, approach is obvious| P[Plan in chat, then in the PR body]
+  S -->|large or unclear| F[Spec file + Plan file, agreed before building]
+  S -.->|lasting architectural decision| A[ADR]
+```
+
+- **Spec**: what we are building. Requirements, scope, edge cases. Committed and kept (default `docs/specs/<slug>.md`).
+- **Plan**: how we will implement and verify it. Links to the spec instead of repeating it. Committed while building and deleted in the branch's last commit, since it goes stale once the code exists (default `docs/plans/<slug>.md`).
+- **ADR**: why a lasting architectural decision was made, with alternatives and trade-offs. Not for requirements or steps.
+- If the project already keeps any of these somewhere (`specs/`, `rfcs/`, an issue tracker) or has its own lifecycle for them, use that.
+
+How to shape the change, unless the project organizes code differently:
+
 - If the change alters module structure (new modules, moved responsibilities, new seams or interfaces), use the `codebase-design` skill to shape it.
-- **Organize by domain**, not by technical type: `features/<domain>/` (or `src/<domain>/` in a backend) holds that domain's components, routes/handlers, services, types and specs. No top-level `components/`, `services/`, `utils/` buckets for domain code.
-- **Extract shared code only when it pays off**: move code to a shared module (`src/shared/`, or a `packages/*` package in a monorepo) only when at least two domains actually use it and sharing makes future changes easier. Until then, keep it in its domain. No speculative abstractions, generic helpers "for later", or layers with one implementation. `codebase-design` vocabulary applies: prefer deep modules with small interfaces.
-- **Foundation UI is the exception**: in a monorepo, a new generic, domain-free component (button, field, dialog, card, layout primitive) goes straight into `packages/ui/src/{atoms,molecules,organisms}` with its Vitest spec and Storybook story beside it, even if one app uses it; apps import it per component (`@repo/ui/atoms/button`). Domain components stay in the app's domain folder. Design tokens go in `packages/tailwind-config`; lint and tsconfig changes go in `packages/eslint-config` / `packages/typescript-config`, not in one app. See FRONTEND.md.
-- For anything beyond a small change, state the plan briefly **with a diagram** (see Diagrams) before building.
+- **Organize by domain**, not by technical type: `features/<domain>/` (or `src/<domain>/` in a backend) holds that domain's components, routes/handlers, services, types and tests.
+- **Extract shared code only when it pays off**: when at least two domains actually use it and sharing makes future changes easier. No speculative abstractions, generic helpers "for later", or layers with one implementation. `codebase-design` vocabulary applies: prefer deep modules with small interfaces.
+- **In a monorepo that has `packages/ui`**, a new generic, domain-free component goes there; tokens go in `packages/tailwind-config`; lint and tsconfig changes go in the shared config packages. See FRONTEND.md.
+- For anything beyond a small change, show the plan **with a diagram** (see Diagrams) before building.
 
 ## 3. Build
 
 Requests to add an image, logo, icon or other static asset ("add this image", "agrega esta imagen") go to the `add-asset` skill.
 
-UI work follows [FRONTEND.md](FRONTEND.md) (components, typography variants, no `useEffect`, server components with client islands, accessibility, images, `@/` imports).
+UI work follows the project's frontend conventions, and [FRONTEND.md](FRONTEND.md) where the project is silent.
 
-Follow the `verify` skill:
-
-- Behavior change: failing test first, then the code.
-- Every backend file (service, controller/route, handler, util) has a spec (Vitest for TS, pytest for Python); every frontend component has a Vitest + Testing Library spec; reusable components have Storybook stories for their states.
-- Web page added, changed or removed: create, update or delete its Playwright e2e spec (renders, key content and navigation, main interactions, both viewports). Playwright is the only browser tool.
-- Visual change: proof screenshots at 390px and 1440px (plus any viewports in `AGENTS.md`) taken by those specs, looked at before reporting.
-- While working, run only the affected specs; run the full e2e suite before shipping.
-- Run every `## Verify` command from `AGENTS.md` before saying done; report what was not verified.
+Follow the `verify` skill for how to test: it picks the tests from the project's own strategy and the change's impact, and decides when the full suite is needed locally and when it is left to CI. Visual changes always get screenshots, looked at before reporting.
 
 ### Comments (moderate rule, ADR 0011)
 
@@ -80,7 +111,7 @@ Follow the request's authorization for commits, pushes and other external action
 
 ## 4. Impact
 
-Before shipping or saying done, follow the `verify` skill's regression impact step: for each changed component, function, hook, util, style token, API route or shared type, find where it is used (including re-exports and components that render it through others), map that to pages/routes and to the unit and e2e specs that cover them, and show the **Impact map** (mermaid diagram + short table). Run those affected specs too, and add or update specs for affected pages with no coverage.
+Before shipping or saying done, follow the `verify` skill's regression impact step: for each changed component, function, hook, util, style token, API route or shared type, find where it is used (including re-exports and components that render it through others), map that to pages/routes and to the tests that cover them, and show the **Impact map** (mermaid diagram + short table). The map decides what runs: the affected tests, or the full suite when the impact is high or cannot be traced.
 
 ## 5. Ship
 
@@ -88,7 +119,7 @@ When Eli Manrique says "send PR", "code review and send PR", "ship it", "manda e
 
 ## 6. Record
 
-When a decision is agreed (architecture trade-off, product rule, domain term), use the `domain-modeling` skill: ADR in the decisions folder named in `AGENTS.md` (default `docs/adr/`), terms in `GLOSSARY.md`. Include a diagram in the ADR when it describes a flow or structure. If the rationale is unclear, ask before writing it as agreed.
+When a lasting decision is agreed, use the `domain-modeling` skill: an ADR for an architectural decision, in the decisions folder the project uses (default `docs/adr/`), and terms in `GLOSSARY.md`. Product requirements belong in the spec, not in an ADR. Include a diagram in the ADR when it describes a flow or structure. If the rationale is unclear, ask before writing it as agreed.
 
 ## Outside the flow
 

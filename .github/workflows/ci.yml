@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Every SKILL.md frontmatter parses
+        run: |
+          failed=0
+          for f in skills/*/SKILL.md; do
+            ruby -ryaml -e 'data = YAML.load(File.read(ARGV[0]).split("---")[1]); abort "name or description missing" unless data["name"] && data["description"]' "$f" || { echo "::error file=$f::frontmatter does not parse"; failed=1; }
+          done
+          exit $failed
+
+      - name: Installed copies match skills/
+        run: |
+          failed=0
+          for d in skills/*/; do
+            s=$(basename "$d")
+            diff -r "skills/$s" ".agents/skills/$s" || { echo "::error::.agents/skills/$s is out of date: run npx skills add ./ --skill '*' -a codex -y"; failed=1; }
+          done
+          exit $failed
+
+      - name: Commit messages are conventional
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then range="$BASE..$HEAD"; else range="-1 $HEAD"; fi
+          pattern='^((feat|fix|refactor|test|docs|style|perf|build|ci|chore|revert)(\([^)]+\))?!?: .+|Revert ".+")$'
+          subjects=$(git log --no-merges --format=%s $range)
+          failed=0
+          while read -r line; do
+            [ -z "$line" ] && continue
+            [[ "$line" =~ $pattern ]] || { echo "::error::not a Conventional Commit: $line"; failed=1; }
+          done <<< "$subjects"
+          exit $failed

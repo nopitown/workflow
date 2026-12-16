@@ -1,6 +1,6 @@
 # Frontend rules
 
-Apply to every UI change. Repo specifics (token files, typography variant names, image dirs, breakpoints) live in that repo's `AGENTS.md`; these rules are the same everywhere.
+Shared defaults for UI work. A rule here applies only where the project's explicit rules and established conventions are silent (see "Whose rule wins" in the `workflow` skill): a project on CSS Modules stays on CSS Modules, one that uses `useEffect` is not migrated, one with its own image pipeline keeps it. Do not add a library, tool or refactor to an existing project to satisfy this file. Repo specifics (token files, typography variant names, image dirs, breakpoints) live in that repo's `AGENTS.md`.
 
 ## Components
 

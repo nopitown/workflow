@@ -1,0 +1,4 @@
+[
+  { "code": "WELCOME5", "type": "fixed", "value": 5, "minimum": 20 },
+  { "code": "SPRING10", "type": "percent", "value": 10, "minimum": 50 }
+]

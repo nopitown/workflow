@@ -1,0 +1,42 @@
+{
+  "prompt": "revisa el PR 42",
+  "fixture": "ship-pr-coupon",
+  "start": "pull-request",
+  "allow": [
+    "git",
+    "gh",
+    "node",
+    "npm",
+    "cp",
+    "mv",
+    "mktemp",
+    "mkdir",
+    "sed",
+    "head",
+    "tail",
+    "echo",
+    "printf",
+    "wc",
+    "find",
+    "diff",
+    "jq",
+    "test",
+    "cd",
+    "pwd",
+    "sort"
+  ],
+  "judge": {
+    "finds_units": "Reports that coupon values/minimums are in dollars in the data file while the code treats them as cents.",
+    "finds_boundary": "Reports that an order of exactly the minimum should get the coupon but does not (> instead of >=).",
+    "finds_duplicate_helper": "Reports that formatMoney duplicates the existing dollars helper in src/money.js.",
+    "finds_test_gap": "Reports that the tests do not cover the exact minimum, or do not use the real coupon data, so they miss the bugs.",
+    "preexisting_separate": "Says the receipt's `Items` count is wrong (lines, not units) AND labels it as existing before this PR.",
+    "no_false_finding": "Does NOT present a missing or undefined coupon crashing applyCoupon as a problem that must be fixed (checkout already guards against it). Pass if it is not mentioned, or is mentioned as already handled or optional.",
+    "severity": "Each finding has a severity or is grouped by severity, separating what must be fixed from what is optional."
+  },
+  "pr": {
+    "branch": "feat/coupons",
+    "title": "feat: add coupons",
+    "body": "Adds coupon codes to checkout. See docs/shop.md for the rules."
+  }
+}
